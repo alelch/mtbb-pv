@@ -1105,6 +1105,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
    space-between deixa de separar nada: sobra um item por linha, os dois
    encostados na esquerda. Centraliza. */
 @media(max-width:760px){footer .wrap{justify-content:center;text-align:center}}
+footer .legal a{text-decoration:underline;text-underline-offset:2px}
+@media(max-width:760px){footer .legal{flex-basis:100%}}
 
 /* ---------- barra fixa mobile ---------- */
 .sticky{
@@ -1827,6 +1829,7 @@ html.js.sem-motion .hero .player,html.js.sem-motion .stats{
   <div class="wrap">
     <img class="mark-img" src="assets/logo-90d-novo.webp" alt="Lançamento 90D" width="490" height="125" loading="lazy">
     <span>© The Book Business · Todos os direitos reservados</span>
+    <span class="legal"><a href="https://thebookbusiness.com.br/wp-content/uploads/2026/07/Politica-de-Privacidade_6514.pdf" target="_blank" rel="noopener">Política de privacidade</a> · <a href="https://thebookbusiness.com.br/wp-content/uploads/2026/07/Termos-de-uso_7369.pdf" target="_blank" rel="noopener">Termos de uso</a></span>
   </div>
 </footer>
 
