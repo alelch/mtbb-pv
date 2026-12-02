@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Como foi o seu Diagnóstico?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+<!-- 02/12/2026: NPS do Diagnóstico, enviado logo depois da reunião. Mesmo texto e mesmas perguntas do Google Form
+     "Feedback - Diagnóstico ao vivo". Link pessoal ?t=<diag_onboarding.id>; grava em diag_nps (RPC diag_nps_salvar). -->
+<style>
+:root{--tinta:#0a0a0a;--t72:rgba(10,10,10,.72);--t50:rgba(10,10,10,.5);--t12:rgba(10,10,10,.12);--creme:#fffae5;--laranja:#fe7743;--branco:#fff;--erro:#b42318}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--branco);color:var(--tinta);font-family:Montserrat,system-ui,sans-serif;font-size:16px;line-height:1.6}
+.wrap{max-width:640px;margin:0 auto;padding:28px 16px 80px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+.topo img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--creme);flex:none}
+.topo small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t50)}.topo b{font-size:15px}
+h1{font-size:clamp(30px,7.5vw,46px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:uppercase;margin:0 0 16px}
+.intro p{margin:0 0 12px;color:var(--t72)}.intro .ass{color:var(--tinta);font-weight:700}
+.q{padding:22px 0;border-top:1px solid var(--t12)}
+.q .t{display:block;font-weight:700;font-size:16.5px;line-height:1.35;margin-bottom:10px}
+.q .d{font-size:14px;color:var(--t50);margin:-6px 0 10px}
+.q .opc{font-weight:500;color:var(--t50)}
+.escala{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.escala button,.ops button{font:inherit;border:0;cursor:pointer;background:var(--creme);color:var(--tinta)}
+.escala button{font-weight:800;padding:13px 0;font-size:15px}
+.escala button[aria-pressed=true]{background:var(--tinta);color:var(--branco)}
+.leg{display:flex;justify-content:space-between;font-size:12px;color:var(--t50);margin-top:6px}
+.ops{display:grid;gap:6px}
+.ops button{text-align:left;padding:12px 14px;font-size:15px;border-bottom:2px solid transparent}
+.ops button[aria-pressed=true]{border-bottom-color:var(--tinta);font-weight:700}
+textarea{width:100%;font:inherit;font-size:16px;border:0;border-bottom:2px solid var(--t12);background:var(--creme);padding:12px;min-height:100px;outline:none}
+textarea:focus{border-bottom-color:var(--tinta)}
+.erro .t{color:var(--erro)}.msg{display:none;color:var(--erro);font-size:13.5px;font-weight:600;margin-top:8px}.erro .msg{display:block}
+.btn{font:inherit;font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase;border:0;padding:16px 26px;cursor:pointer;background:var(--laranja);color:var(--tinta);margin-top:24px}
+.btn[disabled]{opacity:.55}
+.fim h1{margin-top:10px}.fim p{color:var(--t72)}
+.aviso{font-size:13.5px;color:var(--t50);margin-top:10px}
+@media (max-width:440px){.escala{grid-template-columns:repeat(6,1fr)}.btn{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="dany-rosto.webp" alt="Dany Sakugawa" width="320" height="320"><div><small>Diagnóstico ao vivo</small><b>Time da Dany Sakugawa</b></div></div>
+  <div id="app"></div>
+</main>
+<script>
+(function(){
+const SUPA='https://jsqtpsxpaclslakafmvd.supabase.co/rest/v1/rpc/';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzcXRwc3hwYWNsc2xha2FmbXZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTY5NTMsImV4cCI6MjA5MDg5Mjk1M30.6f3CmgozaE3fTORF0SBSeRDzZNZ1E27tcdQ9h6tKLgc';
+const token=new URLSearchParams(location.search).get('t');
+// Perguntas e opções iguais ao Google Form "Feedback - Diagnóstico ao vivo" (02/12/2026).
+const QS=[
+ {id:'nps',p:'De 0 a 10, o quanto você recomendaria o Diagnóstico para outro autor?',tipo:'nota',ob:1},
+ {id:'clareza',p:'As orientações foram claras o suficiente?',ops:['Sim, está tudo claro','Entendi no geral, mas tenho dúvida em alguns pontos','Não, achei confuso'],ob:1},
+ {id:'entendeu',p:'Você sente que o analisador entendeu o seu projeto e o seu momento?',ops:['Sim','Em partes','Não'],ob:1},
+ {id:'personalizado',p:'Você sentiu que as recomendações foram personalizadas para você?',ops:['Sim','Em partes','Não'],ob:1},
+ {id:'sente',p:'Como você se sente depois do diagnóstico?',ops:['Mais clareza nos próximos passos','Ainda confuso sobre os próximos passos'],ob:1},
+ {id:'valeu',p:'Você sente que o Diagnóstico valeu o investimento?',ops:['Valeu mais do que eu esperava','Valeu','Valeu em parte','Não valeu'],ob:1},
+ {id:'melhorar',p:'Existe alguma parte do Diagnóstico que você acredita que possa melhorar?',tipo:'texto',ob:0},
+ {id:'recado',p:'Quer deixar algum recado?',d:'Esse espaço é seu. Se ficou alguma coisa que você quer dizer e que não coube nas perguntas acima sobre a reunião ou sobre o seu momento, escreve aqui.',tipo:'texto',ob:0}
+];
+const R={}; const app=document.getElementById('app');
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rpc(fn,body){const r=await fetch(SUPA+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+function fim(nome){app.innerHTML=`<div class="fim"><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 5 dias úteis depois da reunião.</p></div>`;}
+function form(nome){
+  app.innerHTML=`<h1>Como foi o seu Diagnóstico?</h1>
+  <div class="intro"><p>${nome?esc(nome)+', você':'Você'} fez o Diagnóstico com a gente e agora eu queria ouvir você.</p><p>Leva uns 3 minutos pra responder, e eu peço uma coisa: seja sincero de verdade, principalmente se alguma coisa não funcionou. É assim que a gente melhora o que entrega.</p><p class="ass">Dany Sakugawa</p></div>
+  ${QS.map(q=>`<div class="q" id="b_${q.id}"><span class="t">${esc(q.p)}${q.ob?'':' <span class="opc">(opcional)</span>'}</span>${q.d?`<div class="d">${esc(q.d)}</div>`:''}
+    ${q.tipo==='nota'?`<div class="escala">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-q="${q.id}" data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="leg"><span>0</span><span>10</span></div>`
+     :q.tipo==='texto'?`<textarea id="x_${q.id}"></textarea>`
+     :`<div class="ops">${q.ops.map(o=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`}
+    <div class="msg">Esta pergunta é obrigatória.</div></div>`).join('')}
+  <button class="btn" id="enviar" type="button">Enviar</button><div class="aviso" id="aviso"></div>`;
+  app.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{R[b.dataset.q]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.getElementById('b_'+b.dataset.q).classList.remove('erro');});
+  document.getElementById('enviar').onclick=async()=>{
+    QS.filter(q=>q.tipo==='texto').forEach(q=>R[q.id]=document.getElementById('x_'+q.id).value.trim());
+    let primeiro=null; QS.forEach(q=>{const ok=!q.ob||(R[q.id]!=null&&R[q.id]!=='');document.getElementById('b_'+q.id).classList.toggle('erro',!ok);if(!ok&&!primeiro)primeiro=q.id;});
+    if(primeiro){document.getElementById('b_'+primeiro).scrollIntoView({behavior:'smooth',block:'center'});return;}
+    const b=document.getElementById('enviar'); b.disabled=true;
+    try{const j=await rpc('diag_nps_salvar',{p_token:token,p_respostas:QS.map(q=>({id:q.id,p:q.p,r:R[q.id]||''}))}); if(!j.ok)throw new Error(j.erro); fim(nome); scrollTo(0,0);}
+    catch(e){b.disabled=false;document.getElementById('aviso').textContent='Não consegui enviar agora. Tente de novo em instantes.';}
+  };
+}
+(async()=>{
+  if(!token){app.innerHTML='<h1>Link incompleto</h1><p>Abra pelo link que você recebeu depois da reunião.</p>';return;}
+  try{const j=await rpc('diag_nps_abrir',{p_token:token}); if(!j||!j.ok){app.innerHTML='<h1>Link inválido</h1><p>Abra pelo link que você recebeu depois da reunião.</p>';return;} if(j.respondido)fim(j.nome); else form(j.nome);}
+  catch(e){form('');}
+})();
+})();
+</script>
+</body>
+</html>
