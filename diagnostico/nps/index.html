@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
 <!-- 02/12/2026: NPS do Diagnóstico, enviado logo depois da reunião. Mesmo texto e mesmas perguntas do Google Form
-     "Feedback - Diagnóstico ao vivo". Link pessoal ?t=<diag_onboarding.id>; grava em diag_nps (RPC diag_nps_salvar). -->
+     "Feedback - Diagnóstico AO VIVO". Link pessoal ?t=<diag_onboarding.id>; grava em diag_nps (RPC diag_nps_salvar). -->
 <style>
 :root{--tinta:#0a0a0a;--t72:rgba(10,10,10,.72);--t50:rgba(10,10,10,.5);--t12:rgba(10,10,10,.12);--creme:#fffae5;--laranja:#fe7743;--branco:#fff;--erro:#b42318}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -44,7 +44,7 @@ textarea:focus{border-bottom-color:var(--tinta)}
 </head>
 <body>
 <main class="wrap">
-  <div class="topo"><div><small>Diagnóstico ao vivo</small><b>Time da Dany Sakugawa</b></div></div>
+  <div class="topo"><div><small>Diagnóstico AO VIVO</small><b>Time da Dany Sakugawa</b></div></div>
   <div id="app"></div>
 </main>
 <script>
@@ -52,7 +52,7 @@ textarea:focus{border-bottom-color:var(--tinta)}
 const SUPA='https://jsqtpsxpaclslakafmvd.supabase.co/rest/v1/rpc/';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzcXRwc3hwYWNsc2xha2FmbXZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTY5NTMsImV4cCI6MjA5MDg5Mjk1M30.6f3CmgozaE3fTORF0SBSeRDzZNZ1E27tcdQ9h6tKLgc';
 const token=new URLSearchParams(location.search).get('t');
-// Perguntas e opções iguais ao Google Form "Feedback - Diagnóstico ao vivo" (02/12/2026).
+// Perguntas e opções iguais ao Google Form "Feedback - Diagnóstico AO VIVO" (02/12/2026).
 const QS=[
  {id:'nps',p:'De 0 a 10, o quanto você recomendaria o Diagnóstico para outro autor?',tipo:'nota',ob:1},
  {id:'clareza',p:'As orientações foram claras o suficiente?',ops:['Sim, está tudo claro','Entendi no geral, mas tenho dúvida em alguns pontos','Não, achei confuso'],ob:1},
