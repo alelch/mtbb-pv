@@ -72,6 +72,7 @@ textarea{min-height:110px;resize:vertical}
 const SUPA='https://jsqtpsxpaclslakafmvd.supabase.co/rest/v1/rpc/';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzcXRwc3hwYWNsc2xha2FmbXZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTY5NTMsImV4cCI6MjA5MDg5Mjk1M30.6f3CmgozaE3fTORF0SBSeRDzZNZ1E27tcdQ9h6tKLgc';
 const DEZZA='https://thebookbusiness.com.br/dezza';
+const AGENDA='https://calendar.google.com/calendar/appointments/schedules/AcZssZ2VE_UGtVOOEbxEHnXMyBpbsMTc9DI08TSgEJ9r530vj4o0h-VhlCNSCZef-MDiCPzFcOilGJMj';   // 02/12: página de agendamento da conta Diagnóstico do Autor
 const params=new URLSearchParams(location.search);
 let token=params.get('t')||null;
 const NOTA_D='De 1 a 10.';
@@ -190,7 +191,7 @@ function intro(){
    <li><b>Seja honesto, inclusive nas partes desconfortáveis.</b> Tem perguntas aqui que vão te incomodar um pouco. Ótimo. É nelas que mora o diagnóstico. Ninguém vai te julgar: em mais de 700 autores, a gente já viu de tudo, e o que a gente mais vê é autor bom travado em coisa que tem solução.</li>
    <li><b>Reserve uns 15 minutos.</b> Não responda no sinal do trânsito. Senta, pensa, escreve. Essa é a única parte do processo que depende só de você.</li></ol>
    <p><b>O que acontece depois que você enviar suas respostas:</b></p>
-   <p>→ Você chama a Dezza no WhatsApp e escolhe com ela o melhor dia e horário<br>→ O time lê cada palavra antes do encontro<br>→ A reunião dura 1h e é gravada: você recebe o link pra rever quantas vezes quiser<br>→ Após a reunião, em até 5 dias úteis, você recebe o seu Plano de Ação por escrito, formalizando e detalhando tudo que foi conversado e definido com você</p>
+   <p>→ Você escolhe o melhor dia e horário na agenda do time<br>→ O time lê cada palavra antes do encontro<br>→ A reunião dura 1h e é gravada: você recebe o link pra rever quantas vezes quiser<br>→ Após a reunião, em até 5 dias úteis, você recebe o seu Plano de Ação por escrito, formalizando e detalhando tudo que foi conversado e definido com você</p>
    <p>Escrever o livro foi o primeiro passo. Descobrir o que fazer com ele é o que separa quem publica de quem constrói carreira.</p>
    <p>Vamos começar!<br>Um abraço,<br>Dany Sakugawa</p>
   </div>
@@ -201,8 +202,9 @@ function fim(){
   barra.style.width='100%';
   app.innerHTML=`<h1>Respostas enviadas${nome?', '+esc(nome):''}.</h1>
   <div class="fim"><p>O time vai ler cada palavra antes do encontro.</p>
-   <div class="passo"><b>Agora, marque o dia e o horário da sua reunião.</b><p>Chame a Dezza no WhatsApp e avise que terminou o questionário. É ela quem agenda a reunião com o time.</p>
-   <a class="btn" href="${DEZZA}" target="_blank" rel="noopener">Chamar a Dezza</a></div>
+   <div class="passo"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Use o mesmo e-mail da compra. O link da reunião chega no seu e-mail.</p>
+   <a class="btn" href="${AGENDA}" target="_blank" rel="noopener">Escolher dia e horário</a>
+   <p style="margin-top:14px;font-size:14px">Nenhum horário serve? <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p></div>
    <div class="passo"><b>Depois da reunião</b><p>A reunião dura 1h e é gravada. Em até 5 dias úteis você recebe o seu Plano de Ação por escrito.</p></div></div>`;
 }
 async function iniciar(){
