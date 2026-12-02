@@ -72,7 +72,7 @@ textarea{min-height:110px;resize:vertical}
 const SUPA='https://jsqtpsxpaclslakafmvd.supabase.co/rest/v1/rpc/';
 const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzcXRwc3hwYWNsc2xha2FmbXZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTY5NTMsImV4cCI6MjA5MDg5Mjk1M30.6f3CmgozaE3fTORF0SBSeRDzZNZ1E27tcdQ9h6tKLgc';
 const DEZZA='https://thebookbusiness.com.br/dezza';
-const AGENDA='https://calendar.google.com/calendar/appointments/schedules/AcZssZ2VE_UGtVOOEbxEHnXMyBpbsMTc9DI08TSgEJ9r530vj4o0h-VhlCNSCZef-MDiCPzFcOilGJMj';   // 02/12: página de agendamento da conta Diagnóstico do Autor
+const AGENDA='../agenda/';   // 02/12: agenda própria do Diagnóstico (horários livres na primeira tela)
 const params=new URLSearchParams(location.search);
 let token=params.get('t')||null;
 const NOTA_D='De 1 a 10.';
@@ -202,10 +202,12 @@ function fim(){
   barra.style.width='100%';
   app.innerHTML=`<h1>Respostas enviadas${nome?', '+esc(nome):''}.</h1>
   <div class="fim"><p>O time vai ler cada palavra antes do encontro.</p>
-   <div class="passo"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Use o mesmo e-mail da compra. O link da reunião chega no seu e-mail.</p>
-   <a class="btn" href="${AGENDA}" target="_blank" rel="noopener">Escolher dia e horário</a>
+   <div class="passo"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Os horários livres aparecem na próxima tela. O convite com o link da reunião chega no e-mail da sua compra.</p>
+   <a class="btn" id="irAgenda" href="${AGENDA}${token?'?t='+encodeURIComponent(token):''}">Escolher dia e horário</a>
    <p style="margin-top:14px;font-size:14px">Nenhum horário serve? <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p></div>
    <div class="passo"><b>Depois da reunião</b><p>A reunião dura 1h e é gravada. Em até 5 dias úteis você recebe o seu Plano de Ação por escrito.</p></div></div>`;
+  // sem link pessoal: a agenda reconhece a pessoa pelo e-mail que ela acabou de preencher (passa pelo navegador, não pela URL)
+  try{ if(R.email) sessionStorage.setItem('diag_agenda_email', String(R.email).trim().toLowerCase()); }catch(e){}
 }
 async function iniciar(){
   const loc=leLocal(); if(loc&&loc.R){ R=loc.R; etapa=typeof loc.etapa==='number'?loc.etapa:-1; }

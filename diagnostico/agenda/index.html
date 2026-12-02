@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Escolha o horário · Diagnóstico ao vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
+<!-- 02/12/2026: agenda própria do Diagnóstico. Os horários livres vêm do robô do Google (Apps Script da conta diagnostico.tbb,
+     publicado como app da web), que lê a agenda e cria a reunião com Meet. Regras (dias, 2 dias de antecedência, garantia)
+     ficam no Miolo: diag_config 'horarios'. Link pessoal ?t=<id>; sem ?t pede o e-mail da compra. ?m=1 = marcação pelo time. -->
+<style>
+:root{--tinta:#0a0a0a;--tinta-72:rgba(10,10,10,.72);--tinta-50:rgba(10,10,10,.5);--tinta-12:rgba(10,10,10,.12);--creme:#fffae5;--laranja:#fe7743;--branco:#fff;--erro:#b42318}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--branco);color:var(--tinta);font-family:Montserrat,system-ui,sans-serif;font-size:16px;line-height:1.55}
+.wrap{max-width:680px;margin:0 auto;padding:28px 16px 120px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.topo img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--creme);flex:none}
+.topo small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-50)}
+.topo b{font-size:15px;font-weight:700}
+.barra{height:3px;background:var(--tinta-12);margin:0 0 28px}
+.barra i{display:block;height:3px;background:var(--tinta);width:0;transition:width .3s}
+h1{font-size:clamp(30px,7vw,44px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:uppercase;margin:0 0 18px}
+h2{font-size:clamp(24px,5.6vw,32px);font-weight:900;letter-spacing:-.045em;line-height:1;text-transform:uppercase;margin:0 0 8px}
+.etapa-n{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-50);margin-bottom:10px}
+.intro p{margin:0 0 14px;color:var(--tinta-72)}
+.intro ol{margin:0 0 14px;padding-left:20px;color:var(--tinta-72)}
+.intro ol li{margin-bottom:8px}
+.intro b{color:var(--tinta)}
+.lead{color:var(--tinta-72);margin:0 0 26px}
+.q{padding:22px 0;border-top:1px solid var(--tinta-12)}
+.q label.t,.q .t{display:block;font-weight:700;font-size:16.5px;line-height:1.35;margin-bottom:4px}
+.q .d{font-size:14px;color:var(--tinta-50);margin-bottom:12px;white-space:pre-line}
+.q .ob{color:var(--tinta-50);font-weight:500}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;color:var(--tinta);background:var(--creme);border:0;border-bottom:2px solid var(--tinta-12);border-radius:0;padding:12px 12px;outline:none}
+input:focus,textarea:focus{border-bottom-color:var(--tinta)}
+textarea{min-height:110px;resize:vertical}
+.ops{display:grid;gap:6px}
+.op{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--creme);cursor:pointer;border-bottom:2px solid transparent}
+.op input{margin:3px 0 0;width:18px;height:18px;accent-color:var(--tinta);flex:none}
+.op:has(input:checked){border-bottom-color:var(--tinta)}
+.esc{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.esc button{font:inherit;font-weight:700;font-size:15px;padding:12px 0;background:var(--creme);border:0;border-bottom:2px solid transparent;color:var(--tinta);cursor:pointer}
+.esc button[aria-pressed=true]{background:var(--tinta);color:var(--branco)}
+.esc-leg{display:flex;justify-content:space-between;font-size:12px;color:var(--tinta-50);margin-top:6px}
+.q.erro .t{color:var(--erro)}
+.q .msg-erro{display:none;color:var(--erro);font-size:13.5px;font-weight:600;margin-top:8px}
+.q.erro .msg-erro{display:block}
+.acoes{display:flex;gap:10px;align-items:center;margin-top:30px;flex-wrap:wrap}
+.btn{font:inherit;font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase;border:0;padding:16px 26px;cursor:pointer;background:var(--laranja);color:var(--tinta);text-decoration:none;display:inline-block}
+.btn[disabled]{opacity:.55;cursor:default}
+.btn2{font:inherit;font-weight:700;font-size:14px;border:0;background:none;color:var(--tinta-72);padding:16px 6px;cursor:pointer;text-decoration:underline}
+.salvo{font-size:13px;color:var(--tinta-50);margin-left:auto}
+.aviso{background:var(--creme);padding:14px 16px;font-size:14.5px;margin:0 0 22px}
+.fim p{color:var(--tinta-72);margin:0 0 14px}
+.fim .passo{border-top:1px solid var(--tinta-12);padding:18px 0}
+.fim .passo b{display:block;font-size:17px;color:var(--tinta);margin-bottom:4px}
+.esconde{display:none!important}
+@media (max-width:420px){.esc{grid-template-columns:repeat(5,1fr)}.esc-leg{display:none}.btn{width:100%;text-align:center}.salvo{margin-left:0}}
+.dia{border-top:1px solid var(--tinta-12);padding:16px 0}
+.dia b{display:block;font-size:15px;font-weight:800;margin-bottom:10px}
+.horas{display:flex;gap:8px;flex-wrap:wrap}
+.horas button{font:inherit;font-weight:700;font-size:16px;padding:12px 20px;background:var(--creme);border:0;border-bottom:2px solid transparent;color:var(--tinta);cursor:pointer;min-width:88px}
+.horas button[aria-pressed=true]{background:var(--tinta);color:var(--branco)}
+.conf{position:sticky;bottom:0;background:var(--branco);border-top:1px solid var(--tinta-12);padding:16px 0 calc(16px + env(safe-area-inset-bottom));margin-top:10px}
+.conf p{margin:0 0 10px;font-weight:700}
+.marcada{background:var(--creme);padding:18px 16px;margin:0 0 22px}
+.marcada b{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
+.marcada a{color:var(--tinta);font-weight:700}
+.mais{font:inherit;font-weight:700;font-size:14px;border:0;background:none;color:var(--tinta-72);padding:12px 0;cursor:pointer;text-decoration:underline}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="topo"><img src="../questionario/dany-rosto.webp" alt="Dany Sakugawa" width="320" height="320"><div><small>Diagnóstico + Plano de Ação ao vivo</small><b>Dany Sakugawa e time</b></div></div>
+  <div class="barra" aria-hidden="true"><i id="barra" style="width:100%"></i></div>
+  <div id="app"><p class="lead">Carregando os horários…</p></div>
+</main>
+<script>
+(function(){
+const API='https://script.google.com/macros/s/AKfycbxd6PpaPijFEvYk3gJldbW462Vx3WMNX2d3M4yacXOHsGEFHyxVu_vnMmDiBq-ceW3M8A/exec';
+const DEZZA='https://thebookbusiness.com.br/dezza';
+const QUEST='https://metodo.thebookbusiness.com.br/diagnostico/questionario/';
+const params=new URLSearchParams(location.search);
+const token=params.get('t')||'';
+const manual=params.get('m')==='1';
+let email='';
+try{ email=sessionStorage.getItem('diag_agenda_email')||''; }catch(e){}
+const app=document.getElementById('app');
+let dados=null, escolhido=null, trocando=false, mostrarTudo=false;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='America/Sao_Paulo';
+const fDia=d=>{const s=new Date(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',timeZone:TZ});return s.charAt(0).toUpperCase()+s.slice(1);};
+const fHora=d=>{const s=new Date(d).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',timeZone:TZ});return s.endsWith(':00')?s.slice(0,2).replace(/^0/,'')+'h':s;};
+const fChave=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:TZ});
+async function api(corpo){
+  const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({t:token,e:email,m:manual?'1':''},corpo))});
+  return r.json();
+}
+function dezza(txt){ return `<p style="margin-top:18px;font-size:14.5px">${txt||'Precisa de ajuda?'} <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p>`; }
+function pedeEmail(msg){
+  app.innerHTML=`<h1>Escolha o dia e o horário da sua reunião</h1>
+  ${msg?`<div class="aviso">${msg}</div>`:''}
+  <p class="lead">Digite o e-mail que você usou na compra do Diagnóstico.</p>
+  <div class="q" style="border:0;padding-top:0"><input type="email" id="em" autocomplete="email" inputmode="email" placeholder="seu@email.com" value="${esc(email)}"></div>
+  <div class="acoes"><button class="btn" id="ir" type="button">Ver horários</button></div>${dezza()}`;
+  const ir=()=>{ const v=document.getElementById('em').value.trim().toLowerCase(); if(!/^\S+@\S+\.\S+$/.test(v)){document.getElementById('em').focus();return;} email=v; try{sessionStorage.setItem('diag_agenda_email',v);}catch(e){} carregar(); };
+  document.getElementById('ir').onclick=ir;
+  document.getElementById('em').onkeydown=e=>{ if(e.key==='Enter') ir(); };
+}
+async function carregar(){
+  app.innerHTML='<p class="lead">Carregando os horários…</p>';
+  try{ dados=await api({a:'horarios'}); }catch(e){ app.innerHTML=`<h1>Não consegui carregar a agenda</h1><p class="lead">Confira a sua internet e tente de novo.</p><div class="acoes"><button class="btn" type="button" onclick="location.reload()">Tentar de novo</button></div>${dezza()}`; return; }
+  if(!dados.ok){
+    if(dados.erro==='nao_achei'){ if(token){ token=''; } return pedeEmail(email?'Não encontrei uma compra do Diagnóstico com esse e-mail. Confira se é o mesmo e-mail da compra.':''); }
+    if(dados.erro==='cancelado'){ app.innerHTML=`<h1>Não encontrei uma compra ativa</h1><p class="lead">Essa compra do Diagnóstico não está ativa.</p>${dezza('Se isso não está certo,')}`; return; }
+    app.innerHTML=`<h1>Não consegui carregar a agenda</h1><p class="lead">Tente de novo daqui a pouco.</p>${dezza()}`; return;
+  }
+  escolhido=null; render();
+}
+function render(){
+  const d=dados, nome=d.nome?esc(d.nome):'';
+  if(d.feita){ app.innerHTML=`<h1>A sua reunião já aconteceu${nome?', '+nome:''}</h1><p class="lead">O seu Plano de Ação por escrito chega em até 5 dias úteis depois da reunião.</p>${dezza('Alguma dúvida?')}`; return; }
+  if(!d.respondeu && !manual){
+    app.innerHTML=`<h1>Antes, o questionário${nome?', '+nome:''}</h1><p class="lead">A agenda abre depois que você responde o questionário. É com as suas respostas que o time prepara a reunião.</p>
+    <div class="acoes"><a class="btn" href="${QUEST}${token?'?t='+encodeURIComponent(token):''}">Responder o questionário</a></div>${dezza()}`; return;
+  }
+  let topo='';
+  if(d.ja && !trocando){
+    app.innerHTML=`<h1>Sua reunião está marcada${nome?', '+nome:''}</h1>
+    <div class="marcada"><b>${esc(fDia(d.ja.inicio))}, às ${esc(fHora(d.ja.inicio))}</b>
+      ${d.ja.meet && /^https:\/\/meet\.google\.com\//.test(d.ja.meet)?`Link da reunião: <a href="${esc(d.ja.meet)}" target="_blank" rel="noopener">${esc(d.ja.meet.replace('https://',''))}</a>`:'O link da reunião está no convite que chegou no seu e-mail.'}</div>
+    <p class="lead">O convite com o link do Google Meet está no seu e-mail. A reunião dura 1 hora e é gravada.</p>
+    <div class="acoes"><button class="btn2" type="button" id="trocar">Preciso trocar o horário</button></div>${dezza()}`;
+    document.getElementById('trocar').onclick=()=>{ trocando=true; render(); };
+    return;
+  }
+  const slots=d.slots||[];
+  if(!slots.length){ app.innerHTML=`<h1>${trocando?'Trocar o horário':'Escolha o horário'}</h1><p class="lead">Não há horários livres nos próximos dias.</p>${dezza('Para marcar,')}`; return; }
+  const dias={}; slots.forEach(s=>{ (dias[fChave(s)]=dias[fChave(s)]||[]).push(s); });
+  const chaves=Object.keys(dias).sort(); const vis=mostrarTudo?chaves:chaves.slice(0,6);
+  app.innerHTML=`<h1>${trocando?'Escolha o novo horário':'Escolha o dia e o horário'}${!trocando&&nome?', '+nome:''}</h1>
+  <p class="lead">A reunião é com o time da Dany, pelo Google Meet, e dura 1 hora. Horários de Brasília.</p>
+  ${vis.map(k=>`<div class="dia"><b>${esc(fDia(dias[k][0]))}</b><div class="horas">${dias[k].map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${escolhido===s}">${esc(fHora(s))}</button>`).join('')}</div></div>`).join('')}
+  ${!mostrarTudo&&chaves.length>vis.length?`<button class="mais" type="button" id="mais">Ver mais datas</button>`:''}
+  ${escolhido?`<div class="conf"><p>${esc(fDia(escolhido))}, às ${esc(fHora(escolhido))}</p><button class="btn" type="button" id="ok">${trocando?'Confirmar novo horário':'Confirmar horário'}</button></div>`:''}
+  ${trocando?`<div class="acoes"><button class="btn2" type="button" id="volta">Manter o horário atual</button></div>`:''}${dezza('Nenhum horário serve?')}`;
+  app.querySelectorAll('.horas button').forEach(b=>b.onclick=()=>{ escolhido=b.dataset.s; render(); const c=app.querySelector('.conf'); if(c) c.scrollIntoView({block:'nearest',behavior:'smooth'}); });
+  const m=document.getElementById('mais'); if(m) m.onclick=()=>{ mostrarTudo=true; render(); };
+  const v=document.getElementById('volta'); if(v) v.onclick=()=>{ trocando=false; escolhido=null; render(); };
+  const ok=document.getElementById('ok'); if(ok) ok.onclick=marcar;
+}
+async function marcar(){
+  const ok=document.getElementById('ok'); ok.disabled=true; ok.textContent='Marcando…';
+  let r; try{ r=await api({a:'marcar',inicio:escolhido}); }catch(e){ r={ok:false,erro:'rede'}; }
+  if(r.ok){
+    app.innerHTML=`<h1>Reunião marcada${dados.nome?', '+esc(dados.nome):''}</h1>
+    <div class="marcada"><b>${esc(fDia(r.inicio))}, às ${esc(fHora(r.inicio))}</b>
+      ${r.meet && /^https:\/\/meet\.google\.com\//.test(r.meet)?`Link da reunião: <a href="${esc(r.meet)}" target="_blank" rel="noopener">${esc(r.meet.replace('https://',''))}</a>`:''}</div>
+    <p class="lead">O convite com o link do Google Meet chega no e-mail da sua compra. A reunião dura 1 hora e é gravada. Em até 5 dias úteis depois dela, você recebe o seu Plano de Ação por escrito.</p>${dezza('Precisa trocar o horário?')}`;
+    scrollTo(0,0); return;
+  }
+  if(r.erro==='ocupado'){ await carregar(); const a=document.createElement('div'); a.className='aviso'; a.textContent='Esse horário acabou de ser ocupado. Escolha outro.'; app.insertBefore(a, app.children[1]||null); return; }
+  if(r.erro==='questionario'){ dados.respondeu=false; render(); return; }
+  ok.disabled=false; ok.textContent='Tentar de novo';
+  const a=document.createElement('div'); a.className='aviso'; a.textContent='Não consegui marcar agora. Tente de novo ou fale com a Dezza.'; app.insertBefore(a, app.firstChild.nextSibling);
+}
+if(token||email) carregar(); else pedeEmail('');
+})();
+</script>
+</body>
+</html>
