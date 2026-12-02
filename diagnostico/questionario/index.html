@@ -130,6 +130,16 @@ textarea{min-height:110px;resize:vertical}
 .cta{position:sticky;bottom:0;background:linear-gradient(transparent,var(--branco) 30%);padding:26px 0 calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 @media (max-width:520px){.cta .btn{width:100%;text-align:center}.cta .salvo{width:100%;text-align:center;margin:0}}
 
+
+/* 02/12: WhatsApp com país (igual ao cadastro da Black: bandeira + DDI, seletor invisível por cima) */
+.zapbox{position:relative;display:block}
+.zapbox .ddi{position:absolute;left:14px;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:6px;font-size:16px;font-weight:600;color:var(--tinta);pointer-events:none}
+.zapbox .ddi svg{display:block;border-radius:2px}
+.zapbox .ddi-f{font-style:normal;display:flex;font-size:18px;line-height:1}
+.zapbox .ddi-v{opacity:.7}
+.zapbox .pais{position:absolute;left:0;top:0;bottom:0;width:96px;opacity:0;cursor:pointer;font-size:16px;z-index:1}
+.grupo .fld .zapbox input{padding-left:108px}
+.zapbox .pais:focus-visible+input{box-shadow:0 0 0 3px rgba(254,119,67,.3)}
 /* 02/12: campos de dados no padrão do cadastro da Black (caixa, máscara do WhatsApp, validação ao sair do campo) */
 .grupo .fld{margin:0 0 14px}
 .grupo .fld label{display:block;font-weight:700;font-size:14.5px;margin:0 0 6px}
@@ -226,21 +236,33 @@ function campo(q,unico){
   const v=R[q.id], n='q_'+q.id;
   if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'){
     const extra=q.tipo==='email'?'inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next"':q.tipo==='tel'?'inputmode="numeric" maxlength="16" enterkeyhint="next"':q.id==='nome'?'autocapitalize="words" enterkeyhint="next"':'enterkeyhint="next"';
-    const val=q.tipo==='tel'?mascaraTel(v):v;
-    return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(val)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':q.id==='whatsapp'?'tel':'off'}" ${extra} placeholder="${q.tipo==='email'?'seu@email.com':q.tipo==='tel'?'(11) 99999-9999':q.id==='nome'?'Seu nome completo':'Escreva aqui'}">`; }
+    if(q.tipo==='tel'){ const z=zapSepara(v); const box=ZAPBOX.replace(' selected','').replace(`<option value="${z.ddi}"`,`<option value="${z.ddi}" selected`);
+      return box+`<input type="tel" id="${n}" value="${esc(z.ddi==='55'?mascaraTel(z.num):z.num)}" autocomplete="tel-national" inputmode="numeric" maxlength="22" enterkeyhint="next" placeholder="${z.ddi==='55'?'DDD + WhatsApp':'Número do WhatsApp'}" aria-label="WhatsApp com DDD"></span>`; }
+    return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(v)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':'off'}" ${extra} placeholder="${q.tipo==='email'?'seu@email.com':q.id==='nome'?'Seu nome completo':'Escreva aqui'}">`; }
   if(q.tipo==='longa') return `<textarea id="${n}" placeholder="Escreva o quanto quiser">${esc(v)}</textarea>`;
   if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
     return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`; }
   if(q.tipo==='nota') return `<div class="esc2" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc2-leg"><span>1 · nada</span><span>10 · totalmente</span></div>`;
   return '';
 }
+const ZAPBOX=`<span class="zapbox"><span class="ddi" aria-hidden="true"><i class="ddi-f"><svg viewBox="0 0 20 14" width="20" height="14"><rect width="20" height="14" rx="2" fill="#229e45"/><path d="M10 1.6 18.2 7 10 12.4 1.8 7z" fill="#f8e509"/><circle cx="10" cy="7" r="3.1" fill="#2b49a3"/></svg></i><b>+55</b><svg class="ddi-v" viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><select class="pais" name="pais" aria-label="País do WhatsApp"><option value="55" data-p="BR" selected>🇧🇷 Brasil (+55)</option><option value="351" data-p="PT">🇵🇹 Portugal (+351)</option><option value="1" data-p="US">🇺🇸 Estados Unidos (+1)</option><option value="81" data-p="JP">🇯🇵 Japão (+81)</option><option value="44" data-p="GB">🇬🇧 Reino Unido (+44)</option><option value="353" data-p="IE">🇮🇪 Irlanda (+353)</option><option value="34" data-p="ES">🇪🇸 Espanha (+34)</option><option value="39" data-p="IT">🇮🇹 Itália (+39)</option><option value="33" data-p="FR">🇫🇷 França (+33)</option><option value="49" data-p="DE">🇩🇪 Alemanha (+49)</option><option value="41" data-p="CH">🇨🇭 Suíça (+41)</option><option value="31" data-p="NL">🇳🇱 Holanda (+31)</option><option value="32" data-p="BE">🇧🇪 Bélgica (+32)</option><option value="1" data-p="CA">🇨🇦 Canadá (+1)</option><option value="61" data-p="AU">🇦🇺 Austrália (+61)</option><option value="54" data-p="AR">🇦🇷 Argentina (+54)</option><option value="595" data-p="PY">🇵🇾 Paraguai (+595)</option><option value="598" data-p="UY">🇺🇾 Uruguai (+598)</option><option value="56" data-p="CL">🇨🇱 Chile (+56)</option><option value="52" data-p="MX">🇲🇽 México (+52)</option><option value="244" data-p="AO">🇦🇴 Angola (+244)</option><option value="258" data-p="MZ">🇲🇿 Moçambique (+258)</option><option value="238" data-p="CV">🇨🇻 Cabo Verde (+238)</option></select>`;
+const DDDS='11 12 13 14 15 16 17 18 19 21 22 24 27 28 31 32 33 34 35 37 38 41 42 43 44 45 46 47 48 49 51 53 54 55 61 62 63 64 65 66 67 68 69 71 73 74 75 77 79 81 82 83 84 85 86 87 88 89 91 92 93 94 95 96 97 98 99';
+// igual ao cadastro da Black: decide pelo número de dígitos (DDD 55 existe); fora do Brasil só dígitos
+function zapDig(v,ddi){ if(ddi&&ddi!=='55'){ let x=String(v||'').replace(/\D/g,'').replace(/^0+/,''); if(x.indexOf(ddi)===0&&x.length>ddi.length+7) x=x.slice(ddi.length); return x.slice(0,14); }
+  let d=String(v||'').replace(/\D/g,'').replace(/^0+/,''); if((d.length===12||d.length===13)&&d.slice(0,2)==='55') d=d.slice(2); return d.slice(0,11); }
+function zapFinal(v,ddi){ if(ddi&&ddi!=='55') return '+'+ddi+zapDig(v,ddi); let d=zapDig(v); if(d.length===10&&/[6-9]/.test(d.charAt(2))) d=d.slice(0,2)+'9'+d.slice(2); return d; }
+function zapOk(d){ if(d.charAt(0)==='+') return d.length>=9&&d.length<=17; return DDDS.indexOf(d.slice(0,2))>=0&&(d.length===10||(d.length===11&&d.charAt(2)==='9')); }
+function zapSepara(v){ v=String(v||''); if(v.charAt(0)==='+'){ const ops=[...ZAPBOX.matchAll(/value="(\d+)"/g)].map(m=>m[1]).sort((a,b)=>b.length-a.length); const dd=v.replace(/\D/g,''); const ddi=ops.find(o=>o!=='55'&&dd.indexOf(o)===0)||'55'; return {ddi,num:ddi==='55'?dd:dd.slice(ddi.length)}; } return {ddi:'55',num:v}; }
 function mascaraTel(v){ let d=String(v||'').replace(/\D/g,''); if(d.length>11&&d.startsWith('55')) d=d.slice(2); d=d.slice(0,11); let o=d;
   if(d.length>2) o='('+d.slice(0,2)+') '+d.slice(2); if(d.length>7) o='('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4); return o; }
-const REGRA={ nome:v=>v.trim().length>=3, email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), whatsapp:v=>{ const n=v.replace(/\D/g,'').length; return n===10||n===11; } };
+const REGRA={ nome:v=>v.trim().length>=3, email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), whatsapp:v=>zapOk(zapFinal(v,(app.querySelector('.zapbox .pais')||{}).value||'55')) };
 function ligaCampos(){
   app.querySelectorAll('.grupo .fld').forEach(box=>{ const f=box.dataset.f, el=box.querySelector('input'); if(!el||!REGRA[f]) return;
     const checa=()=>{ const ok=REGRA[f](el.value); box.classList.toggle('inv',!ok); box.classList.toggle('ok',ok); return ok; };
-    if(f==='whatsapp') el.addEventListener('input',()=>{ el.value=mascaraTel(el.value); if(box.classList.contains('inv')) checa(); });
+    if(f==='whatsapp'){ const pais=box.querySelector('.pais'), ddiTxt=box.querySelector('.ddi b'), ddiF=box.querySelector('.ddi-f'), FL=ddiF.innerHTML;
+      const mostra=()=>{ const o=pais.options[pais.selectedIndex], br=pais.value==='55'; ddiTxt.textContent='+'+pais.value; ddiF.innerHTML=br?FL:o.textContent.split(' ')[0]; el.placeholder=br?'DDD + WhatsApp':'Número do WhatsApp'; const dd=box.querySelector('.ddi'); el.style.paddingLeft=(dd.offsetLeft+dd.offsetWidth+12)+'px'; };
+      pais.addEventListener('change',()=>{ mostra(); el.dispatchEvent(new Event('input')); if(el.value) checa(); el.focus(); }); mostra();
+      el.addEventListener('input',()=>{ const d=zapDig(el.value,pais.value); el.value=pais.value==='55'?mascaraTel(d):d; if(box.classList.contains('inv')) checa(); }); }
     else el.addEventListener('input',()=>{ if(box.classList.contains('inv')) checa(); });
     el.addEventListener('blur',()=>{ if(el.value) checa(); });
     if(el.value) box.classList.toggle('ok',REGRA[f](el.value));
@@ -250,14 +272,14 @@ function ligaCampos(){
 }
 function lerTela(){
   if(tela<0||tela>=TELAS.length) return;
-  for(const q of TELAS[tela].qs){ if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'||q.tipo==='longa'){ const el=document.getElementById('q_'+q.id); if(el) R[q.id]=el.value.trim(); } }
+  for(const q of TELAS[tela].qs){ if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'||q.tipo==='longa'){ const el=document.getElementById('q_'+q.id); if(!el) continue; if(q.tipo==='tel'){ const ps=app.querySelector('.zapbox .pais'); R[q.id]=el.value.trim()?zapFinal(el.value,ps?ps.value:'55'):''; } else R[q.id]=el.value.trim(); } }
 }
 function validarTela(){
   for(const q of TELAS[tela].qs){ const v=R[q.id]; let ok=!q.ob||(Array.isArray(v)?v.length>0:String(v||'').trim()!=='');
     let msg='Responda para continuar.';
     if(q.tipo==='varias'&&!ok) msg='Marque pelo menos uma opção.';
     if(ok&&q.tipo==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ ok=false; msg='Escreva um e-mail válido.'; }
-    if(ok&&q.tipo==='tel'&&v&&String(v).replace(/\D/g,'').length<10){ ok=false; msg='Escreva o WhatsApp com DDD.'; }
+    if(ok&&q.tipo==='tel'&&v&&!zapOk(String(v))){ ok=false; msg='Confira o número com DDD.'; }
     if(!ok){ const bx=app.querySelector(`.fld[data-f="${q.id}"]`); if(bx){ bx.classList.add('inv'); bx.querySelector('input').focus(); return false; } const em=document.getElementById('erro'); if(em) em.textContent=msg; const t=app.querySelector('.tela'); if(t){ t.classList.remove('treme'); void t.offsetWidth; t.classList.add('treme'); } const el=document.getElementById('q_'+q.id); if(el) el.focus(); return false; }
   }
   return true;
