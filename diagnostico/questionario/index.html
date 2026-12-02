@@ -59,6 +59,52 @@ textarea{min-height:110px;resize:vertical}
 .fim .passo b{display:block;font-size:17px;color:var(--tinta);margin-bottom:4px}
 .esconde{display:none!important}
 @media (max-width:420px){.esc{grid-template-columns:repeat(5,1fr)}.esc-leg{display:none}.btn{width:100%;text-align:center}.salvo{margin-left:0}}
+
+/* 02/12: versão fluida: uma pergunta por tela, avanço automático nas escolhas */
+.wrap{min-height:100vh;display:flex;flex-direction:column}
+#app{flex:1}
+.nav{display:flex;align-items:center;justify-content:space-between;margin:-10px 0 18px;min-height:36px}
+.nav button{font:inherit;font-weight:700;font-size:14px;background:none;border:0;color:var(--tinta-72);cursor:pointer;padding:8px 0;display:flex;gap:6px;align-items:center}
+.nav button[hidden]{visibility:hidden}
+.cont{font-size:13px;font-weight:700;color:var(--tinta-50);font-variant-numeric:tabular-nums}
+.kick{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--laranja);margin-bottom:12px}
+.tela{animation:entra .32s cubic-bezier(.2,.7,.2,1)}
+.tela.volta{animation:entraV .32s cubic-bezier(.2,.7,.2,1)}
+@keyframes entra{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes entraV{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tela,.tela.volta{animation:none}}
+.perg{font-size:clamp(22px,5vw,28px);font-weight:800;letter-spacing:-.02em;line-height:1.22;margin:0 0 10px;text-transform:none}
+.perg .ob{font-size:15px;font-weight:600;color:var(--tinta-50)}
+.tela .d{font-size:15px;color:var(--tinta-72);margin:0 0 20px;white-space:pre-line}
+.lead-box{background:var(--creme);padding:14px 16px;font-size:14.5px;color:var(--tinta-72);margin:0 0 22px}
+.grupo .q{border:0;padding:0 0 18px}
+.grupo .q label.t{font-size:15px}
+.tela input[type=text],.tela input[type=email],.tela input[type=tel]{font-size:19px;padding:14px 4px;background:transparent;border:0;border-bottom:2px solid var(--tinta-12)}
+.tela textarea{font-size:17px;min-height:150px;background:var(--creme);border:0;border-bottom:2px solid var(--tinta-12);padding:14px}
+.tela input:focus,.tela textarea:focus{border-bottom-color:var(--laranja)}
+.opz{display:grid;gap:8px}
+.opz button{font:inherit;font-size:16px;text-align:left;display:flex;gap:12px;align-items:center;width:100%;padding:13px 14px;background:var(--creme);border:2px solid transparent;color:var(--tinta);cursor:pointer;transition:background .15s,border-color .15s}
+.opz button:hover{border-color:var(--tinta-12)}
+.opz button .k{flex:none;width:26px;height:26px;display:grid;place-items:center;border:1.5px solid var(--tinta-50);font-size:12px;font-weight:800;color:var(--tinta-72);background:var(--branco)}
+.opz button[aria-pressed=true]{background:var(--tinta);color:var(--branco);border-color:var(--tinta)}
+.opz button[aria-pressed=true] .k{background:var(--laranja);border-color:var(--laranja);color:var(--tinta)}
+.opz.varias button .k{border-radius:4px}
+.esc2{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.esc2 button{font:inherit;font-weight:800;font-size:17px;padding:16px 0;background:var(--creme);border:2px solid transparent;color:var(--tinta);cursor:pointer;transition:background .15s}
+.esc2 button:hover{border-color:var(--tinta-12)}
+.esc2 button[aria-pressed=true]{background:var(--tinta);color:var(--branco)}
+.esc2-leg{display:flex;justify-content:space-between;font-size:12.5px;color:var(--tinta-50);margin-top:8px}
+.ok-linha{display:flex;align-items:center;gap:14px;margin-top:22px;flex-wrap:wrap}
+.dica{font-size:13px;color:var(--tinta-50)}
+.dica kbd{font:inherit;font-weight:700;border:1px solid var(--tinta-12);padding:1px 6px}
+.erro-msg{color:var(--erro);font-size:14px;font-weight:600;margin-top:10px;min-height:20px}
+.tela.treme{animation:treme .35s}
+@keyframes treme{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (max-width:520px){
+  .esc2{grid-template-columns:repeat(5,1fr)}
+  .dica{display:none}
+  .ok-linha .btn{width:100%;text-align:center}
+}
 </style>
 </head>
 <body>
@@ -117,7 +163,7 @@ const ETAPAS=[
  ]}
 ];
 const TODAS=ETAPAS.flatMap(e=>e.qs);
-let R={}, etapa=-1, nome='', enviado=false;
+let R={}, nome='', enviado=false;
 const app=document.getElementById('app'), barra=document.getElementById('barra');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(fn,body){
@@ -125,7 +171,6 @@ async function rpc(fn,body){
   if(!r.ok) throw new Error('HTTP '+r.status); return r.json();
 }
 function lista(){ return TODAS.map(q=>({id:q.id,p:q.p,r:Array.isArray(R[q.id])?R[q.id].join('; '):(R[q.id]||'')})); }
-function guardaLocal(){ try{localStorage.setItem('diag_q_'+(token||'sem'),JSON.stringify({R,etapa}));}catch(e){} }
 function leLocal(){ try{return JSON.parse(localStorage.getItem('diag_q_'+(token||'sem'))||'null');}catch(e){return null;} }
 async function salvar(enviar){
   guardaLocal();
@@ -133,55 +178,87 @@ async function salvar(enviar){
   if(j&&j.ok&&j.token&&!token){ token=j.token; try{history.replaceState(null,'','?t='+token);}catch(e){} }
   return j;
 }
-function campo(q){
+// 02/12: uma pergunta por tela (contato junto numa tela só). Escolha única e nota avançam sozinhas.
+const TELAS=[];
+ETAPAS.forEach((e,ei)=>{ if(ei===0){ TELAS.push({ei,qs:e.qs.slice(0,3)}); e.qs.slice(3).forEach(q=>TELAS.push({ei,qs:[q]})); }
+  else e.qs.forEach((q,k)=>TELAS.push({ei,qs:[q],lead:k===0?e.lead:''})); });
+let tela=-1, indo=false;
+const LET='ABCDEFGHIJ';
+function campo(q,unico){
   const v=R[q.id], n='q_'+q.id;
-  if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel') return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" name="${n}" value="${esc(v)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':q.id==='whatsapp'?'tel':'off'}">`;
-  if(q.tipo==='longa') return `<textarea id="${n}" name="${n}">${esc(v)}</textarea>`;
-  if(q.tipo==='uma'||q.tipo==='varias'){ const t=q.tipo==='uma'?'radio':'checkbox', sel=Array.isArray(v)?v:(v?[v]:[]);
-    return `<div class="ops">${q.ops.map((o,i)=>`<label class="op"><input type="${t}" name="${n}" value="${esc(o)}" ${sel.includes(o)?'checked':''}><span>${esc(o)}</span></label>`).join('')}</div>`; }
-  if(q.tipo==='nota') return `<div class="esc" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc-leg"><span>1</span><span>10</span></div>`;
+  if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel') return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(v)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':q.id==='whatsapp'?'tel':'off'}" ${q.tipo==='tel'?'inputmode="tel"':''} placeholder="${q.tipo==='email'?'seu@email.com':q.tipo==='tel'?'(11) 99999-9999':'Escreva aqui'}">`;
+  if(q.tipo==='longa') return `<textarea id="${n}" placeholder="Escreva o quanto quiser">${esc(v)}</textarea>`;
+  if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
+    return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`; }
+  if(q.tipo==='nota') return `<div class="esc2" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc2-leg"><span>1 · nada</span><span>10 · totalmente</span></div>`;
   return '';
 }
-function lerEtapa(){
-  for(const q of ETAPAS[etapa].qs){ const n='q_'+q.id;
-    if(q.tipo==='uma'){ const c=document.querySelector(`input[name="${n}"]:checked`); R[q.id]=c?c.value:''; }
-    else if(q.tipo==='varias'){ R[q.id]=[...document.querySelectorAll(`input[name="${n}"]:checked`)].map(x=>x.value); }
-    else if(q.tipo!=='nota'){ const el=document.getElementById(n); if(el) R[q.id]=el.value.trim(); }
-  }
+function lerTela(){
+  if(tela<0||tela>=TELAS.length) return;
+  for(const q of TELAS[tela].qs){ if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'||q.tipo==='longa'){ const el=document.getElementById('q_'+q.id); if(el) R[q.id]=el.value.trim(); } }
 }
-function validar(){
-  let primeiro=null;
-  for(const q of ETAPAS[etapa].qs){ const v=R[q.id]; let ok=!q.ob||(Array.isArray(v)?v.length>0:String(v||'').trim()!=='');
-    if(ok&&q.tipo==='email'&&v) ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
-    if(ok&&q.tipo==='tel'&&v) ok=String(v).replace(/\D/g,'').length>=10;
-    const box=document.getElementById('box_'+q.id); if(box) box.classList.toggle('erro',!ok);
-    if(!ok&&!primeiro) primeiro=box;
+function validarTela(){
+  for(const q of TELAS[tela].qs){ const v=R[q.id]; let ok=!q.ob||(Array.isArray(v)?v.length>0:String(v||'').trim()!=='');
+    let msg='Responda para continuar.';
+    if(q.tipo==='varias'&&!ok) msg='Marque pelo menos uma opção.';
+    if(ok&&q.tipo==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ ok=false; msg='Escreva um e-mail válido.'; }
+    if(ok&&q.tipo==='tel'&&v&&String(v).replace(/\D/g,'').length<10){ ok=false; msg='Escreva o WhatsApp com DDD.'; }
+    if(!ok){ const em=document.getElementById('erro'); if(em) em.textContent=msg; const t=app.querySelector('.tela'); if(t){ t.classList.remove('treme'); void t.offsetWidth; t.classList.add('treme'); } const el=document.getElementById('q_'+q.id); if(el) el.focus(); return false; }
   }
-  if(primeiro){ primeiro.scrollIntoView({behavior:'smooth',block:'center'}); return false; } return true;
+  return true;
 }
-function render(){
-  barra.style.width=(etapa<0?0:Math.round((etapa+1)/(ETAPAS.length+1)*100))+'%';
+function render(dir){
   if(enviado) return fim();
-  if(etapa<0) return intro();
-  const e=ETAPAS[etapa];
-  app.innerHTML=`<div class="etapa-n">Etapa ${etapa+1} de ${ETAPAS.length}</div><h2>${esc(e.titulo)}</h2>${e.lead?`<p class="lead">${esc(e.lead)}</p>`:'<div style="height:18px"></div>'}
-    ${e.qs.map(q=>`<div class="q" id="box_${q.id}"><label class="t" for="q_${q.id}">${esc(q.p)}${q.ob?'':' <span class="ob">(opcional)</span>'}</label>${q.d?`<div class="d">${esc(q.d)}</div>`:''}${campo(q)}<div class="msg-erro">${q.tipo==='email'?'Escreva um e-mail válido.':q.tipo==='tel'?'Escreva o WhatsApp com DDD.':'Esta pergunta é obrigatória.'}</div></div>`).join('')}
-    <div class="acoes"><button class="btn" id="seguir" type="button">${etapa===ETAPAS.length-1?'Enviar respostas':'Continuar'}</button>${etapa>0?'<button class="btn2" id="voltar" type="button">Voltar</button>':''}<span class="salvo" id="salvo"></span></div>`;
-  app.querySelectorAll('.esc button').forEach(b=>b.onclick=()=>{ R[b.dataset.q]=b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); const bx=document.getElementById('box_'+b.dataset.q); if(bx) bx.classList.remove('erro'); });
-  document.getElementById('seguir').onclick=seguir;
-  const vb=document.getElementById('voltar'); if(vb) vb.onclick=()=>{ lerEtapa(); etapa--; guardaLocal(); render(); scrollTo(0,0); };
+  if(tela<0) return intro();
+  const T=TELAS[tela], e=ETAPAS[T.ei], ultima=tela===TELAS.length-1;
+  barra.style.width=Math.round(tela/TELAS.length*100)+'%';
+  const unica=T.qs.length===1?T.qs[0]:null, auto=unica&&(unica.tipo==='uma'||unica.tipo==='nota');
+  const corpo=unica
+    ? `<h2 class="perg">${esc(unica.p)}${unica.ob?'':' <span class="ob">(opcional)</span>'}</h2>${unica.d?`<p class="d">${esc(unica.d)}</p>`:''}${campo(unica,true)}`
+    : `<h2 class="perg">Para começar, seus dados</h2><p class="d">Use o mesmo e-mail da compra.</p><div class="grupo">${T.qs.map(q=>`<div class="q"><label class="t" for="q_${q.id}">${esc(q.p)}</label>${campo(q)}</div>`).join('')}</div>`;
+  app.innerHTML=`<div class="nav"><button type="button" id="voltar" ${tela===0?'hidden':''}>← Voltar</button><span class="cont">${tela+1} de ${TELAS.length}</span></div>
+    <div class="tela${dir<0?' volta':''}"><div class="kick">Parte ${T.ei+1} de ${ETAPAS.length} · ${esc(e.titulo)}</div>
+    ${T.lead?`<div class="lead-box">${esc(T.lead)}</div>`:''}${corpo}
+    <div class="erro-msg" id="erro" role="alert"></div>
+    <div class="ok-linha"${auto&&!ultima?' style="display:none"':''}><button class="btn" id="seguir" type="button">${ultima?'Enviar respostas':'OK'}</button>
+      <span class="dica">${unica&&unica.tipo==='longa'?'':(unica&&unica.tipo==='uma'?'ou aperte a letra':'ou aperte <kbd>Enter ↵</kbd>')}</span><span class="salvo" id="salvo"></span></div></div>`;
+  app.querySelectorAll('.opz button,.esc2 button').forEach(b=>b.onclick=()=>escolher(b));
+  document.getElementById('seguir').onclick=()=>avancar();
+  document.getElementById('voltar').onclick=()=>{ lerTela(); ir(tela-1,-1); };
+  const f=app.querySelector('.tela input,.tela textarea'); if(f&&matchMedia('(min-width:521px)').matches) setTimeout(()=>f.focus({preventScroll:true}),60);
+  app.querySelectorAll('.tela input').forEach(el=>el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); avancar(); } });
+  app.querySelectorAll('.tela input,.tela textarea').forEach(el=>el.oninput=()=>{ const em=document.getElementById('erro'); if(em) em.textContent=''; });
 }
-async function seguir(){
-  lerEtapa(); if(!validar()) return;
-  const b=document.getElementById('seguir'), s=document.getElementById('salvo'); b.disabled=true; s.textContent='Salvando…';
-  const ultima=etapa===ETAPAS.length-1;
-  try{ const j=await salvar(ultima); if(!j||!j.ok) throw new Error(j&&j.erro||'erro');
-    if(ultima){ enviado=true; } else { etapa++; }
-    guardaLocal(); render(); scrollTo(0,0);
-  }catch(err){ b.disabled=false; s.textContent='Não consegui salvar agora. Suas respostas estão guardadas neste aparelho; tente de novo em instantes.'; }
+function escolher(b){
+  const q=TODAS.find(z=>z.id===b.dataset.q); if(!q) return;
+  if(q.tipo==='varias'){ const a=new Set(Array.isArray(R[q.id])?R[q.id]:[]); a.has(b.dataset.v)?a.delete(b.dataset.v):a.add(b.dataset.v); R[q.id]=q.ops.filter(o=>a.has(o)); b.setAttribute('aria-pressed',String(a.has(b.dataset.v))); }
+  else { R[q.id]=b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b))); if(tela<TELAS.length-1) setTimeout(()=>avancar(),280); else { const ok=app.querySelector('.ok-linha'); if(ok) ok.style.display=''; } }
+  const em=document.getElementById('erro'); if(em) em.textContent='';
 }
+async function avancar(){
+  if(indo) return; lerTela(); if(!validarTela()) return;
+  if(tela===TELAS.length-1){
+    const b=document.getElementById('seguir'), s=document.getElementById('salvo'); indo=true; b.disabled=true; s.textContent='Enviando…';
+    try{ const j=await salvar(true); if(!j||!j.ok) throw new Error(j&&j.erro||'erro'); enviado=true; guardaLocal(); render(); scrollTo(0,0); }
+    catch(err){ b.disabled=false; s.textContent='Não consegui enviar agora. Suas respostas estão guardadas neste aparelho; tente de novo em instantes.'; }
+    indo=false; return;
+  }
+  ir(tela+1,1);
+  salvar(false).catch(()=>{});   // salva em segundo plano a cada pergunta
+}
+function ir(n,dir){ tela=Math.max(0,Math.min(n,TELAS.length-1)); guardaLocal(); render(dir); scrollTo(0,0); }
+function guardaLocal(){ try{localStorage.setItem('diag_q_'+(token||'sem'),JSON.stringify({R,tela}));}catch(e){} }
+document.addEventListener('keydown',ev=>{
+  if(tela<0||enviado||ev.ctrlKey||ev.metaKey||ev.altKey) return;
+  const tag=(ev.target&&ev.target.tagName)||''; if(tag==='INPUT'||tag==='TEXTAREA') return;
+  const T=TELAS[tela]; if(!T||T.qs.length!==1) return; const q=T.qs[0];
+  if(q.tipo==='uma'||q.tipo==='varias'){ const i=LET.indexOf(ev.key.toUpperCase()); const bs=app.querySelectorAll('.opz button'); if(i>=0&&bs[i]){ ev.preventDefault(); escolher(bs[i]); return; } }
+  if(q.tipo==='nota'&&/^[0-9]$/.test(ev.key)){ const v=ev.key==='0'?'10':ev.key; const b=app.querySelector(`.esc2 button[data-v="${v}"]`); if(b){ ev.preventDefault(); escolher(b); return; } }
+  if(ev.key==='Enter'){ ev.preventDefault(); avancar(); }
+});
 function intro(){
-  app.innerHTML=`<h1>${nome?esc(nome)+', este':'Este'} é o primeiro passo pra agendar a sua reunião.</h1>
+  barra.style.width='0%';
+  app.innerHTML=`<div class="tela"><h1>${nome?esc(nome)+', este':'Este'} é o primeiro passo pra agendar a sua reunião.</h1>
   <div class="intro">
    <p>Antes de qualquer coisa: obrigada pela confiança.</p>
    <p>Você acabou de garantir uma hora de diagnóstico com o meu time, e eu quero que essa hora seja a mais bem aproveitada da sua jornada como autor até agora.</p>
@@ -195,8 +272,8 @@ function intro(){
    <p>Escrever o livro foi o primeiro passo. Descobrir o que fazer com ele é o que separa quem publica de quem constrói carreira.</p>
    <p>Vamos começar!<br>Um abraço,<br>Dany Sakugawa</p>
   </div>
-  <div class="acoes"><button class="btn" id="comecar" type="button">Começar</button><span class="salvo">As respostas ficam salvas a cada etapa.</span></div>`;
-  document.getElementById('comecar').onclick=()=>{ etapa=0; guardaLocal(); render(); scrollTo(0,0); };
+  <div class="acoes"><button class="btn" id="comecar" type="button">${Object.keys(R).length?'Continuar de onde parei':'Começar'}</button><span class="salvo">As respostas ficam salvas a cada pergunta.</span></div></div>`;
+  document.getElementById('comecar').onclick=()=>{ const prim=TELAS.findIndex(T=>T.qs.some(q=>q.ob&&(Array.isArray(R[q.id])?!R[q.id].length:!String(R[q.id]||'').trim()))); ir(prim<0?TELAS.length-1:prim,1); };
 }
 function fim(){
   barra.style.width='100%';
@@ -210,7 +287,7 @@ function fim(){
   try{ if(R.email) sessionStorage.setItem('diag_agenda_email', String(R.email).trim().toLowerCase()); }catch(e){}
 }
 async function iniciar(){
-  const loc=leLocal(); if(loc&&loc.R){ R=loc.R; etapa=typeof loc.etapa==='number'?loc.etapa:-1; }
+  const loc=leLocal(); if(loc&&loc.R){ R=loc.R; }   // sempre abre na apresentação; "Continuar de onde parei" leva à 1ª pergunta sem resposta
   if(token){
     try{ const j=await rpc('diag_q_abrir',{p_token:token});
       if(j&&j.ok){ nome=j.nome||''; enviado=!!j.enviado;
@@ -219,7 +296,6 @@ async function iniciar(){
       } else { token=null; }
     }catch(e){}
   }
-  if(etapa>=ETAPAS.length) etapa=ETAPAS.length-1;
   render();
 }
 iniciar();
