@@ -8,180 +8,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap">
-<!-- 02/12/2026: PRÉVIA da página pessoal do Plano de Ação do Diagnóstico (cliente fictícia, ?demo=1).
-     Versão real: ?t=<diag_onboarding.id>, dados vindos do plano que a Lu escreve no modelo de Doc + respostas do questionário. -->
+<!-- 02/12/2026: PRÉVIA da página pessoal do Plano de Ação. O conteúdo é um plano REAL da Lu com nomes, livro e números trocados.
+     A página é montada a partir do plano convertido por crm-mtbb/diag/plano_parse.py (sem IA: só separa o texto dela).
+     Versão real: ?t=<diag_onboarding.id>. O NPS NÃO fica aqui: sai logo depois da reunião (pedido do Alexandre). -->
 <style>
 :root{--tinta:#0a0a0a;--t72:rgba(10,10,10,.72);--t50:rgba(10,10,10,.5);--t12:rgba(10,10,10,.12);--creme:#fffae5;--laranja:#fe7743;--verde:#2f7a3a;--branco:#fff}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--branco);color:var(--tinta);font-family:Montserrat,system-ui,sans-serif;font-size:16px;line-height:1.6}
-.wrap{max-width:720px;margin:0 auto;padding:28px 16px 80px}
-.topo{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--branco);color:var(--tinta);font-family:Montserrat,system-ui,sans-serif;font-size:16px;line-height:1.65}
+.wrap{max-width:740px;margin:0 auto;padding:28px 16px 80px}
+.demo{position:sticky;top:0;z-index:6;background:var(--tinta);color:var(--branco);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:6px 10px}
+.topo{display:flex;align-items:center;gap:14px;margin-bottom:26px}
 .topo img{width:56px;height:56px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--creme);flex:none}
-.topo small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t50)}
-.topo b{font-size:15px}
+.topo small{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t50)}.topo b{font-size:15px}
 .olho{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t50);margin:0 0 10px}
-h1{font-size:clamp(32px,8vw,52px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:uppercase;margin:0 0 18px}
-h1 em{font-style:normal;display:block;font-size:.55em;letter-spacing:-.03em;line-height:1.1;margin-top:10px;text-transform:none;font-weight:800}
-h2{font-size:clamp(22px,5vw,30px);font-weight:900;letter-spacing:-.045em;line-height:1;text-transform:uppercase;margin:0 0 14px}
-.lead{color:var(--t72);font-size:17px;margin:0 0 10px}
-.carta{background:var(--creme);padding:22px 20px;margin:26px 0 8px}
-.carta p{margin:0 0 12px;color:var(--t72)}.carta p:last-child{margin:0}
-.carta .ass{color:var(--tinta);font-weight:700}
-.sec{border-top:2px solid var(--tinta);padding-top:22px;margin-top:44px}
-.pergunta{font-size:clamp(20px,4.6vw,26px);font-weight:800;letter-spacing:-.03em;line-height:1.25;margin:6px 0 14px}
-.pergunta:before{content:"“"}.pergunta:after{content:"”"}
-.resp-curta{border-left:4px solid var(--tinta);padding:4px 0 4px 16px;color:var(--t72)}
-.resp-curta b{color:var(--tinta)}
-.notas{display:grid;gap:10px;margin:14px 0 6px}
-.nota{display:grid;grid-template-columns:minmax(0,1fr) 150px 26px;gap:12px;align-items:center;font-size:14.5px}
-.nota .bar{height:8px;background:var(--t12);position:relative}
-.nota .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--tinta)}
-.nota.forte .bar i{background:var(--verde)}
-.nota b{font-weight:800;text-align:right}
-.legenda{font-size:13px;color:var(--t50);margin-top:8px}
-.passos{list-style:none;margin:6px 0 0;padding:0;counter-reset:p}
-.passos li{counter-increment:p;display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 14px;padding:18px 0;border-top:1px solid var(--t12)}
-.passos li:first-child{border-top:0}
-.passos li:before{content:counter(p);grid-row:1/span 3;font-size:34px;font-weight:900;letter-spacing:-.05em;line-height:1}
-.passos h3{margin:0;font-size:17px;font-weight:800;letter-spacing:-.02em}
-.passos p{margin:4px 0 0;color:var(--t72)}
-.quando{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--t50)}
-.evitar{list-style:none;padding:0;margin:0}
-.evitar li{padding:12px 0 12px 28px;border-top:1px solid var(--t12);position:relative;color:var(--t72)}
-.evitar li:first-child{border-top:0}
-.evitar li:before{content:"×";position:absolute;left:2px;top:9px;font-weight:900;font-size:20px;color:var(--tinta)}
-.evitar b{color:var(--tinta)}
+h1{font-size:clamp(34px,8.5vw,56px);font-weight:900;letter-spacing:-.05em;line-height:.95;text-transform:uppercase;margin:0 0 14px}
+h1 em{font-style:normal;display:block;font-size:.5em;letter-spacing:-.03em;line-height:1.15;margin-top:12px;text-transform:none;font-weight:800}
+h2{font-size:clamp(22px,5vw,30px);font-weight:900;letter-spacing:-.045em;line-height:1.02;text-transform:uppercase;margin:0 0 16px}
+p{margin:0 0 14px;color:var(--t72)}
+.sec{border-top:2px solid var(--tinta);padding-top:22px;margin-top:46px}
+.indice{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.indice a{font-size:13px;font-weight:700;color:var(--tinta);text-decoration:none;background:var(--creme);padding:7px 11px}
+.prog{position:sticky;top:30px;z-index:5;background:var(--branco);padding:10px 0;margin-top:26px;border-bottom:1px solid var(--t12)}
+.prog b{font-size:13px}.prog .bar{height:6px;background:var(--t12);margin-top:6px}.prog .bar i{display:block;height:6px;background:var(--verde);width:0;transition:width .3s}
+.video{display:flex;align-items:center;gap:14px;background:var(--tinta);color:var(--branco);padding:16px 18px;text-decoration:none;font-weight:800;margin:4px 0 18px}
+.video .play{width:40px;height:40px;border-radius:50%;background:var(--laranja);color:var(--tinta);display:grid;place-items:center;flex:none;font-size:15px}
+.video small{display:block;font-weight:500;opacity:.7;font-size:13px}
+.funil{display:flex;flex-direction:column;align-items:center;gap:4px;margin:8px 0 22px}
+.funil div{background:var(--creme);padding:11px 8px;text-align:center;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.funil div:nth-child(1){width:100%}.funil div:nth-child(2){width:88%}.funil div:nth-child(3){width:76%}.funil div:nth-child(4){width:64%}.funil div:nth-child(5){width:52%;background:var(--tinta);color:var(--branco)}
+.gargalo{font-weight:800;color:var(--tinta);font-size:17px;margin-top:20px}
+.notas{display:grid;gap:8px;margin:18px 0 8px;background:var(--creme);padding:16px}
+.notas .tt{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t50)}
+.nota{display:grid;grid-template-columns:minmax(0,1fr) 120px 22px;gap:10px;align-items:center;font-size:14px}
+.nota .b{height:7px;background:var(--t12)}.nota .b i{display:block;height:7px;background:var(--tinta)}.nota.forte .b i{background:var(--verde)}.nota strong{text-align:right}
+.fase{margin-top:46px;border-top:2px solid var(--tinta);padding-top:22px}
+.fase .num{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t50)}
+.fase h2{margin:6px 0 6px}.fase .prazo{font-size:14px;font-weight:700;color:var(--tinta);margin-bottom:12px}
+.tarefa{border:1px solid var(--t12);margin-top:10px}
+.tarefa.feita{border-color:var(--verde)}
+.tcab{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:start;padding:14px 14px 12px;cursor:pointer}
+.tcab .n{font-size:28px;font-weight:900;letter-spacing:-.05em;line-height:1}
+.tcab h3{margin:0;font-size:16.5px;font-weight:800;letter-spacing:-.02em;line-height:1.3}
+.tcab .obj{font-size:13px;color:var(--t50);margin-top:4px;line-height:1.4}
+.tcab .seta{font-size:18px;color:var(--t50);transition:transform .2s}
+.tarefa.aberta .seta{transform:rotate(180deg)}
+.tcorpo{display:none;padding:0 14px 14px 70px}.tarefa.aberta .tcorpo{display:block}
+.tcorpo .passo{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;color:var(--t72);margin:0 0 10px}
+.tcorpo .passo b{color:var(--tinta)}
+.feito{display:flex;align-items:center;gap:10px;margin-top:6px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
+.feito input{width:20px;height:20px;accent-color:var(--verde)}
+.tarefa.feita .tcab h3{text-decoration:line-through;text-decoration-thickness:2px;color:var(--t50)}
 .mat{display:grid;gap:10px}
-.mat a,.mat .item{display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--creme);color:var(--tinta);text-decoration:none;font-weight:700;border-bottom:2px solid transparent}
-.mat a:hover{border-bottom-color:var(--tinta)}
-.mat .ic{width:38px;height:38px;flex:none;display:grid;place-items:center;background:var(--tinta);color:var(--branco);font-size:15px;font-weight:900}
+.mat a{display:flex;gap:14px;align-items:center;padding:14px 16px;background:var(--creme);color:var(--tinta);text-decoration:none;font-weight:700}
+.mat .ic{width:38px;height:38px;flex:none;display:grid;place-items:center;background:var(--tinta);color:var(--branco);font-size:13px;font-weight:900}
 .mat small{display:block;font-weight:500;color:var(--t50);font-size:13px}
-.nps{background:var(--creme);padding:22px 20px}
-.nps p{margin:0 0 14px;font-weight:700}
-.escala{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
-.escala button{font:inherit;font-weight:800;padding:12px 0;border:0;background:var(--branco);cursor:pointer;font-size:15px}
-.escala button[aria-pressed=true]{background:var(--tinta);color:var(--branco)}
-.escala-leg{display:flex;justify-content:space-between;font-size:12px;color:var(--t50);margin-top:6px}
-.nps .q{margin-bottom:20px}.nps .q p{margin:0 0 10px}
-.nps .mais{display:none}.nps.com-nota .mais{display:block}
-.nps .ops{display:grid;gap:6px}.nps .ops button{font:inherit;font-size:15px;text-align:left;padding:12px 14px;border:0;border-bottom:2px solid transparent;background:var(--branco);cursor:pointer}
-.nps .ops button[aria-pressed=true]{border-bottom-color:var(--tinta);font-weight:700}
-.nps textarea{width:100%;font:inherit;font-size:15px;border:0;border-bottom:2px solid var(--t12);background:var(--branco);padding:12px;min-height:80px}
-.nps .opc{font-weight:500;color:var(--t50)}.nps .dica{font-size:13.5px;color:var(--t50);margin:-4px 0 8px}
-.nps .obrigado{display:none;font-weight:700}
-.nps.feito .obrigado{display:block}.nps.feito>*:not(.obrigado){display:none}
+.ass{margin-top:22px}.ass b{display:block;font-size:18px}.ass span{color:var(--t50);font-size:14px}
 .btn{font:inherit;font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase;border:0;padding:16px 26px;cursor:pointer;background:var(--laranja);color:var(--tinta);text-decoration:none;display:inline-block}
-.btn2{font:inherit;font-weight:700;font-size:14px;border:2px solid var(--tinta);background:none;padding:12px 18px;cursor:pointer;text-decoration:none;color:var(--tinta);display:inline-block}
-.prox p{color:var(--t72)}
-.demo{position:sticky;top:0;z-index:5;background:var(--tinta);color:var(--branco);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:6px 10px}
 .rodape{margin-top:48px;font-size:12.5px;color:var(--t50)}
-@media (max-width:480px){.nota{grid-template-columns:minmax(0,1fr) 90px 22px}.escala{grid-template-columns:repeat(6,1fr)}.btn{width:100%;text-align:center}}
+@media (max-width:520px){.tcorpo{padding-left:14px}.nota{grid-template-columns:minmax(0,1fr) 80px 20px}.btn{width:100%;text-align:center}}
 </style>
 </head>
 <body>
-<div class="demo">Prévia com cliente fictícia · nada aqui é real</div>
-<main class="wrap">
-  <div class="topo"><img src="dany-rosto.webp" alt="Dany Sakugawa" width="320" height="320"><div><small>Diagnóstico + Plano de Ação</small><b>Time da Dany Sakugawa</b></div></div>
-
-  <p class="olho">Plano de Ação · entregue em 12/12/2026</p>
-  <h1>Ana, este é o seu plano.<em>O Silêncio das Marés, do manuscrito ao leitor.</em></h1>
-  <p class="lead">Tudo o que conversamos na reunião de 09/12, organizado em passos, com ordem e prazo.</p>
-
-  <div class="carta">
-    <p>Ana, foi muito bom conhecer você e o seu livro.</p>
-    <p>Você chegou com um romance pronto e uma dúvida que trava muita gente boa: por onde começar sem gastar o que não tem. A boa notícia é que o seu ponto de partida é melhor do que você imagina. O plano abaixo mostra por quê, e o que fazer primeiro.</p>
-    <p class="ass">Um abraço, Lu<br><span style="font-weight:500;color:var(--t50)">do time da Dany</span></p>
-  </div>
-
-  <section class="sec">
-    <p class="olho">A sua pergunta</p>
-    <p class="pergunta">Vale a pena pagar uma editora ou eu consigo publicar sozinha com qualidade?</p>
-    <div class="resp-curta"><b>Resposta curta:</b> para o seu livro e o seu momento, publicar sozinha com revisão e capa profissionais é o caminho mais rápido e mais barato. O passo 2 mostra como fazer isso em 45 dias.</div>
-  </section>
-
-  <section class="sec">
-    <h2>Onde você está hoje</h2>
-    <p class="lead">Como você mesma se avaliou no questionário, de 1 a 10.</p>
-    <div class="notas">
-      <div class="nota forte"><span>Qualidade do livro</span><span class="bar"><i style="width:80%"></i></span><b>8</b></div>
-      <div class="nota forte"><span>Autoridade no tema</span><span class="bar"><i style="width:90%"></i></span><b>9</b></div>
-      <div class="nota"><span>Potencial de venda</span><span class="bar"><i style="width:60%"></i></span><b>6</b></div>
-      <div class="nota"><span>Presença nas redes</span><span class="bar"><i style="width:30%"></i></span><b>3</b></div>
-      <div class="nota"><span>Rede de contatos</span><span class="bar"><i style="width:50%"></i></span><b>5</b></div>
-      <div class="nota"><span>Habilidade de vender</span><span class="bar"><i style="width:20%"></i></span><b>2</b></div>
-      <div class="nota"><span>Clareza do próximo passo</span><span class="bar"><i style="width:20%"></i></span><b>2</b></div>
-    </div>
-    <p class="legenda">Em verde, o que já joga a seu favor.</p>
-    <p class="lead" style="margin-top:18px">O livro é bom e você tem trajetória no tema. O que falta é direção e o hábito de falar do livro com quem está perto. As duas coisas se aprendem rápido, e é por elas que o plano começa.</p>
-  </section>
-
-  <section class="sec">
-    <h2>Os seus próximos passos</h2>
-    <ol class="passos">
-      <li><span class="quando">Esta semana</span><h3>Escolha quem lê primeiro</h3><p>Monte uma lista de 30 pessoas que já confiam em você e mande o primeiro capítulo para 10 delas, pedindo uma frase sincera sobre o que sentiram.</p></li>
-      <li><span class="quando">Próximos 45 dias</span><h3>Publique sozinha, com acabamento profissional</h3><p>Revisão e capa com profissionais indicados, publicação na Amazon e na UICLAP. Custo estimado entre R$ 1.500 e R$ 2.500, dentro do que você disse que pode investir.</p></li>
-      <li><span class="quando">A partir do mês 2</span><h3>Apareça duas vezes por semana</h3><p>Um vídeo curto contando uma cena real que inspirou o livro e um post com um trecho. Sem roteiro perfeito: constância vale mais.</p></li>
-      <li><span class="quando">Lançamento</span><h3>Pré-venda para a sua lista</h3><p>Abra a pré-venda primeiro para as 30 pessoas da lista, com dedicatória. A meta é vender 50 livros antes do dia oficial.</p></li>
-      <li><span class="quando">Depois do lançamento</span><h3>Leve o livro para onde o seu leitor está</h3><p>Clubes de leitura da sua cidade e dois eventos literários no semestre. O roteiro de abordagem está no e-book 2.</p></li>
-    </ol>
-  </section>
-
-  <section class="sec">
-    <h2>O que evitar agora</h2>
-    <ul class="evitar">
-      <li><b>Pagar por pacotes fechados de editora</b> antes de ter testado o livro com leitores.</li>
-      <li><b>Impulsionar posts</b> sem ter pré-venda aberta: o dinheiro vira curtida, não venda.</li>
-      <li><b>Reescrever o livro de novo.</b> Ele está pronto. O próximo passo é ser lido.</li>
-    </ul>
-  </section>
-
-  <section class="sec">
-    <h2>Seus materiais</h2>
-    <div class="mat">
-      <a href="#" onclick="return false"><span class="ic">▶</span><span>Gravação da nossa reunião<small>1h, assista quantas vezes quiser</small></span></a>
-      <a href="#" onclick="return false"><span class="ic">1</span><span>E-book 1<small>nome do e-book a definir</small></span></a>
-      <a href="#" onclick="return false"><span class="ic">2</span><span>E-book 2<small>nome do e-book a definir</small></span></a>
-      <a href="#" onclick="return false"><span class="ic">PDF</span><span>Este plano em PDF<small>para imprimir ou guardar</small></span></a>
-    </div>
-  </section>
-
-  <section class="sec">
-    <h2>Como foi o seu Diagnóstico?</h2>
-    <p class="lead">Você fez o Diagnóstico com a gente e agora eu queria ouvir você. Leva uns 3 minutos pra responder, e eu peço uma coisa: seja sincero de verdade, principalmente se alguma coisa não funcionou. É assim que a gente melhora o que entrega.</p>
-    <p class="lead" style="font-weight:700;color:var(--tinta)">Dany Sakugawa</p>
-    <div class="nps" id="nps">
-      <div class="q"><p>De 0 a 10, o quanto você recomendaria o Diagnóstico para outro autor?</p>
-        <div class="escala" id="escala"></div>
-        <div class="escala-leg"><span>0</span><span>10</span></div></div>
-      <div class="mais">
-        <div class="q"><p>As orientações foram claras o suficiente?</p><div class="ops" data-ops="Sim, está tudo claro|Entendi no geral, mas tenho dúvida em alguns pontos|Não, achei confuso"></div></div>
-        <div class="q"><p>Você sente que o analisador entendeu o seu projeto e o seu momento?</p><div class="ops" data-ops="Sim|Em partes|Não"></div></div>
-        <div class="q"><p>Você sentiu que as recomendações foram personalizadas para você?</p><div class="ops" data-ops="Sim|Em partes|Não"></div></div>
-        <div class="q"><p>Como você se sente depois do diagnóstico?</p><div class="ops" data-ops="Mais clareza nos próximos passos|Ainda confuso sobre os próximos passos"></div></div>
-        <div class="q"><p>Você sente que o Diagnóstico valeu o investimento?</p><div class="ops" data-ops="Valeu mais do que eu esperava|Valeu|Valeu em parte|Não valeu"></div></div>
-        <div class="q"><p>Existe alguma parte do Diagnóstico que você acredita que possa melhorar? <span class="opc">(opcional)</span></p><textarea></textarea></div>
-        <div class="q"><p>Quer deixar algum recado? <span class="opc">(opcional)</span></p><div class="dica">Esse espaço é seu. Se ficou alguma coisa que você quer dizer e que não coube nas perguntas acima sobre a reunião ou sobre o seu momento, escreve aqui.</div><textarea></textarea></div>
-        <button class="btn2" type="button" onclick="document.getElementById('nps').classList.add('feito')">Enviar</button>
-      </div>
-      <p class="obrigado">Obrigada, Ana. A sua resposta ajuda a gente a melhorar o próximo Diagnóstico.</p>
-    </div>
-  </section>
-
-  <section class="sec prox">
-    <h2>Quer seguir com o time?</h2>
-    <p>Este plano é para você executar. Se quiser fazer isso com acompanhamento, a Dezza mostra os caminhos que fazem sentido para o seu momento.</p>
-    <a class="btn" href="#" onclick="return false">Falar com a Dezza</a>
-  </section>
-
-  <p class="rodape">Este plano é pessoal e foi feito para você. Qualquer dúvida sobre ele, responda o e-mail ou a mensagem em que recebeu este link.</p>
-</main>
+<div class="demo">Prévia · plano real da Lu com nomes e números trocados</div>
+<main class="wrap" id="app"></main>
 <script>
-const e = document.getElementById('escala');
-for (let i = 0; i <= 10; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = i; b.setAttribute('aria-pressed', 'false');
-  b.onclick = () => { e.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); document.getElementById('nps').classList.add('com-nota'); }; e.appendChild(b); }
-document.querySelectorAll('.nps .ops').forEach(g => g.dataset.ops.split('|').forEach(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-pressed', 'false');
-  b.onclick = () => g.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); g.appendChild(b); }));
+const D = {"nome": "Carlos", "livro": "Passos de Fé", "plano": {"reuniao": "08/10/2026", "secoes": {"como": {"titulo": "COMO O SEU PLANO DE AÇÃO FUNCIONA", "texto": ["Carlos, que bom ter conversado com você e com a Helena!", "Foi uma conversa muito boa, e eu saí dela animada com o que dá pra construir a partir do Passos de Fé. Três caminhos feitos, trinta e cinco anos de carreira no mundo corporativo e um livro que já nasceu vendendo são uma combinação que pouca gente tem.", "Vamos deixar o link da sua reunião aqui, é só clicar para acessar.", "O seu plano de ação foi organizado em três partes:", "Primeiro, a teoria. Logo abaixo está o conceito dos Três Gargalos, que foi o que a gente mais conversou na reunião. Ele é a lógica por trás de tudo: todas as tarefas que passamos vão trabalhar algum desses gargalos.", "Depois, as tarefas. São 14, divididas em três fases. Cada uma tem a mesma estrutura: o que fazer, qual gargalo ela destrava, o conceito por trás e como fazer na prática. Assim, se daqui a dois meses você reler, não vai precisar necessariamente rever a nossa conversa, está tudo explicado aqui.", "Por último, os horizontes. Coisas que não são pra agora, mas que eu quero que você saiba que existem.", "Duas observações importantes:", "A ordem importa mais que a velocidade. Este plano foi montado numa sequência específica, e eu explico o porquê logo adiante. Direção é mais importante que velocidade, afinal acelerar na direção errada só te afasta do objetivo.", "Você não está sozinho nisso. A Helena já trabalha com marketing digital, e várias dessas tarefas ficam bem mais leves divididas com ela. Deixei sinalizado quais."]}, "teoria": {"titulo": "A TEORIA DOS GARGALOS", "texto": ["Guarda esse desenho. Tudo neste plano nasce dele.", "Todo público de autor se organiza num funil:", "DESCONHECIDOS → CONHECIDOS → COMPRADORES → LEITORES → FÃS Começa com todo mundo que ainda não sabe que você existe:", "● Uma parte dessas pessoas descobre você ou o seu livro.", "● Uma parte dessas pessoas compra.", "● Uma parte lê e gosta.", "● E uma parte vira fã (aquela pessoa que indica o seu livro espontaneamente para outras).", "E entre uma etapa e outra existe um gargalo, um ponto estreito onde a passagem trava. São três:", "Gargalo 1 — Renovação de público (desconhecido → conhecido) Quando você publica, vende pra sua bolha: amigos, família, o seu grupo. Essa bolha é finita. Quando ela acaba, as vendas param, e aí o autor costuma travar, quando na verdade só acabou quem já o conhecia.", "Destravar esse gargalo significa fazer gente nova descobrir você.", "Gargalo 2 — Ativação em vendas (conhecido → comprador) A pessoa descobriu você, chegou na página do livro... e não comprou. Pode ser a capa que não comunica o gênero, a sinopse ou até uma categoria errada na Amazon, falta de avaliações. Ela quase comprou e desistiu no último passo.", "Destravar esse gargalo significa arrumar o caminho de compra.", "Gargalo 3 — Leitor vira fã (leitor → fã) A pessoa leu, até gostou, mas não indicou pra ninguém. Pode ser: erro de revisão, estrutura que poderia ser melhor. Geralmente essa fase é resolvida com leitura crítica + revisão de texto.", "Lembra sempre disso: o melhor vendedor de um livro não é a Amazon, nem a livraria, nem a editora, nem você. É o leitor. Mas ele só indica quando a experiência de leitura é impecável do começo ao fim."]}, "onde": {"titulo": "ONDE VOCÊ ESTÁ HOJE E POR ONDE COMEÇAMOS", "texto": ["Antes de qualquer coisa, preciso te dizer uma coisa: 280 exemplares em 45 dias é um resultado muito bom, e 140 deles terem sido vendas corporativas é ainda melhor. Isso significa que o livro já provou que vende e que você já descobriu sozinho um canal que muitos autores levam anos pra encontrar.", "A capa também está ótima. Eu olhei com calma e ela está bem dentro do gênero, então não mexeria nela.", "O seu gargalo principal é o 1, a renovação de público. É o que eu entendo que está limitando as suas vendas hoje. Como você mesmo colocou no formulário, em 2004 existia um site que funcionava como ponte de vendas, e hoje os canais estão muito mais pulverizados. Quando você publica, existe uma quantidade limitada de pessoas que vão ser os primeiros compradores, e você provavelmente já bateu esse teto depois do lançamento. Se o público não renovar, ele esgota e as vendas empacam.", "Mas a gente não vai começar por ele de cara. Antes, tem dois ajustes rápidos.", "O primeiro é te tornar achável. Eu tive muita dificuldade de encontrar você quando estava estudando para esta reunião, e isso é um problema: de nada adianta a gente trazer gente nova se, quando essa pessoa procurar o seu nome, não encontrar nada.", "O segundo é a sinopse, que hoje pode ser ajustada para o tipo de leitor que você quer atingir, pensando naquela ideia de trazermos os benefícios que o leitor ganha ao ler o livro e investir nas vendas para empresas.", "Então a sequência é essa:", "Fase 1 → te tornar achável e ajustar o caminho de compra", "Fase 2 → preparar o conteúdo e a qualidade do livro", "Fase 3 → renovação de público, que é onde o seu gargalo principal se resolve"]}, "depois": {"titulo": "O QUE EU DEIXARIA PRA DEPOIS", "texto": ["Impressão sob demanda na Amazon, se o custo ficar alto. Como você já tem os exemplares impressos, só vale se o preço final ficar dentro da média do gênero. O foco principal vai ser esgotar a edição atual, passar por uma leitura crítica e depois fazer a segunda edição.", "Posts muito elaborados e linguagem institucional. Vai no orgânico, humanizado, que combina muito mais com o Carlos e com o tema."]}, "horizontes": {"titulo": "HORIZONTES — PRA DEPOIS DOS 90 DIAS", "texto": ["O livro como meio, e não como fim. Esse é um conceito que a Dany fala bastante: o livro não é o destino, ele é a porta para várias outras coisas. No seu caso isso já está acontecendo, com as vendas corporativas e os convites para podcast.", "O estalo que eu quero deixar é para os próximos livros. Como você já está tendo esse contato com empresas, nada impede que você comece a escrever os próximos já pensando nessa mentalidade: isso aqui pode virar uma palestra. Pensar assim desde a escrita facilita muito a sua carreira depois, porque você vai conseguir oferecer palestras para essas mesmas empresas com cada livro novo.", "A segunda edição. Você já mencionou que está pensando nela. Com a leitura crítica feita e o livro com mais avaliações e mais tração, ela vai nascer num terreno bem melhor."]}, "fechar": {"titulo": "PARA FECHAR", "texto": ["Carlos, se você guardar uma coisa só deste documento, que seja a ordem.", "Primeiro, ficar achável e ajustar a sinopse. São ajustes rápidos, mas sem eles todo o esforço de divulgação vaza no meio: quem te procurar não encontra, e quem encontrar não vai ter um texto que venda.", "Depois, renovação de público, que é o seu gargalo principal. É onde você vai usar o que tem de mais forte: trinta e cinco anos de mundo corporativo, quatro Caminhos feitos, facilidade de conversar com as pessoas e um livro que já provou que as empresas querem comprar.", "Vender 280 exemplares em 45 dias, com metade disso em vendas corporativas, não é resultado de iniciante. Você já encontrou sozinho um canal que a maioria dos autores leva anos para descobrir. O que a gente vai fazer agora é organizar isso num método, para que deixe de depender de oportunidade e passe a ser previsível.", "E você tem o que falta pra quase todo autor: todo o tempo do mundo para se dedicar a essa parte, que como você mesmo disse, é mais difícil do que escrever.", "Não é sorte, é método.", "Um abraço, e bom trabalho."]}}, "fases": [{"n": 1, "nome": "FICAR ACHÁVEL E ARRUMAR O CAMINHO DE COMPRA", "prazo": "primeiros 30 dias", "intro": [], "tarefas": [{"n": 1, "titulo": "Ajustar o Instagram de autor", "objetivo": "destravar o Gargalo 1 (renovação de público, pelo lado da achabilidade).", "texto": ["É obrigatório que você tenha um Instagram de autor, mesmo que mais pra frente você decida que não é a sua rede social principal. O motivo é simples: se a pessoa vê o seu livro na Amazon ou no Mercado Livre, ela vai ter interesse em saber quem é o autor. E se ela não te encontrar, ela desiste. O leitor não tem paciência de garimpar.", "Hoje você tem dois perfis: o seu pessoal e o @passosdefe, que a Helena criou para o livro.", "A sugestão é manter o @passosdefe e mudar o nome do perfil para Carlos Medeiros Autor. O arroba pode ficar como está, ficou bom. O que importa é o nome, porque as pessoas se conectam muito mais facilmente com pessoas do que com marcas.", "Um exercício que vale fazer, Helena: pesquisa “Carlos Medeiros escritor” numa aba anônima e vai vendo como está o ranqueamento. É um jeito de acompanhar se os ajustes estão funcionando."]}, {"n": 2, "titulo": "Recriar o seu LinkedIn", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["Você me contou que tinha LinkedIn e excluiu, e por isso eu não te encontrei. Vale recriar, e no seu caso eu diria que essa é a rede mais importante de todas.", "O motivo: o seu livro de não ficção vende muito bem no atacado, para empresas. O LinkedIn é exatamente onde esse público está: o mundo corporativo, o pessoal de RH, os gestores. Sempre que a Dany publica alguma coisa por lá, aparece gente procurando os serviços dela. É uma rede com muito poder de alcance nesse nicho específico.", "Como fazer: coloca toda a sua trajetória, os tempos que você trabalhou, as empresas.", "Isso já te dá uma autoridade enorme de saída, porque um executivo com trinta e cinco anos de instituição financeira escrever um livro desperta interesse nas pessoas, não necessariamente pelo Caminho em si, mas pelo que você tem a dizer e pelo legado que você está deixando nesse livro."]}, {"n": 3, "titulo": "Ajustar a sinopse", "objetivo": "destravar o Gargalo 2 (ativação em vendas).", "texto": ["A sinopse que vocês escreveram está muito boa, mas ela está extensa demais. Você mesmo me disse que estava incomodado com a que está no Mercado Livre, e o seu incômodo faz sentido: em livros de não ficção, a sinopse precisa ser uma síntese, mas também precisa vender, deixando claro os benefícios que o livro traz pra pessoa.", "Como a gente vai focar bastante no público corporativo, eu testaria a estrutura que a gente usa no método para não ficção. Ela costuma ter quatro elementos:", "1. Cria afinidade com o problema ou o desafio que o autor enfrentou.", "2. Introduz o autor e mostra a autoridade dele, por que ele é a pessoa indicada para falar sobre aquilo.", "3. Apresenta o problema.", "4. Traz uma lista de tópicos mostrando o que o leitor vai encontrar dentro do livro.", "Aquele quarto elemento é o mais importante pro seu caso. Hoje você já lista alguns temas no final da sinopse, mas eles ficaram um pouco corridos: “mais do que descrever uma viagem, fala sobre amizade, família, superação, espiritualidade e as mudanças que acontecem quando diminuímos o passo”. Esses temas são excelentes, só precisam estar segmentados em tópicos.", "Isso serve para um executivo ou uma pessoa do RH bater o olho e pensar: “opa, isso aqui encaixa com aquela proposta que a gente está pensando para os nossos funcionários”.", "Aqui vou deixar o exemplo de sinopse nesse formato que mostrei, para servir de norte, é só clicar aqui."]}, {"n": 4, "titulo": "Publicar a versão e-book na Amazon", "objetivo": "destravar o Gargalo 2 (ativação em vendas).", "texto": ["Hoje o livro está no Mercado Livre, e a Amazon é uma vitrine muito forte para mostrar livro pras pessoas. Mas tem uma razão específica no seu caso, ligada a quem é o seu leitor.", "Eu fiquei pensando muito: uma pessoa que vai fazer o Caminho leva livro físico ou leva um Kindle? É muito mais fácil levar um Kindle com trezentos livros do que carregar exemplares físicos na mochila, e acho que nem tem espaço pra isso. Por isso acredito que a versão e-book faça muito sentido para o seu público.", "Como fazer: você vai na Amazon KDP, que é a parte de publicação da Amazon, e sobe o arquivo. Eles têm o Kindle Create, que é um programa onde você mesmo consegue diagramar e depois subir na plataforma. Quando a pessoa compra, ela lê no aplicativo do Kindle ou no aparelho, no formato deles, e não baixa um PDF que ela possa distribuir para outras pessoas.", "Sobre preço: não tenho uma regra fechada, mas não coloquem a menos de R$ 10.", "Vale fazer uma pesquisa na Amazon de livros do gênero bem avaliados e ver quanto eles cobram no e-book.", "Sobre o Kindle Unlimited: pode ser uma boa vocês testarem, porque dá pra ter mais pessoas lendo. Só fiquem atentos que o retorno financeiro é menor, já que a Amazon paga pouco por página lida.", "Sobre o físico na Amazon: como você já tem os exemplares impressos, dá pra testar quanto ficaria a impressão sob demanda. Mas se ela ficar muito cara e jogar o preço bem fora do que custa um livro do gênero, aí não compensa, porque preço fora da curva despista o leitor."]}, {"n": 5, "titulo": "Coletar os depoimentos e pedir avaliações", "objetivo": "destravar o Gargalo 3 (leitor vira fã).", "texto": ["Você mencionou no formulário que tem recebido elogios de quem leu, e esses depoimentos são valiosos demais pra ficarem parados no WhatsApp.", "Primeiro, coletar e usar como conteúdo. Tira print da mensagem, print do direct, e usa assim mesmo. Em vez do slide bonitinho com o depoimento diagramado, manda o print cru, porque é algo mais orgânico e as pessoas confiam mais. Depois dá até pra testar inserir esses depoimentos em algum conteúdo para fazer impulsionamento.", "Olha só esse exemplo aqui que legal. É uma escritora da nossa comunidade.", "Segundo, pedir avaliação na Amazon. Assim que o e-book estiver no ar, peça para quem já leu deixar uma avaliação por lá. Um detalhe que pouca gente sabe: a pessoa não precisa ter comprado o seu livro na Amazon para avaliar. Ela só precisa ter gastado R$ 50 na plataforma no último ano.", "Isso ajuda muito no quesito autoridade, e autoridade tem tudo a ver com a forma como as pessoas enxergam a gente. Um livro bem avaliado, com muitas avaliações, cria um peso maior no desejo de leitura."]}]}, {"n": 2, "nome": "PREPARAR O CONTEÚDO E A QUALIDADE DO LIVRO", "prazo": "entre 30 e 60 dias", "intro": [], "tarefas": [{"n": 6, "titulo": "Listar os subtemas do seu livro", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["Carlos, essa tarefa é pequena, mas ela é a base de quase tudo que vem na", "Fase 3. É dela que saem os seus conteúdos, as suas palestras e a sua conversa com as empresas.", "A lógica é esta: não seria interessante que todos os seus conteúdos fossem só sobre o Caminho em si. Se fossem, você atrairia apenas quem já está interessado em peregrinação. Quando você puxa os subtemas, você passa a atrair gente que nem pensava no Caminho, mas se identifica com o assunto.", "Você mesmo já listou vários na nossa conversa: fé, esperança, espiritualidade, reflexão, o que é sucesso e o que não é, o que é ser feliz. E dá pra acrescentar a relação entre pai e filho, as amizades que se formam no Caminho, a perseverança, o autoconhecimento, a solidão, a ideia de desacelerar a vida, de precisar passar por uma experiência para ter uma mudança.", "Como fazer: abre um documento e senta com a Helena para listar esses temas, sem muito filtro. É importante sempre pensar em como as empresas conseguem se beneficiar de cada tema para os funcionários delas.", "Essa lista vai servir pra tudo: criação de conteúdo, conversa com empresas, e principalmente pros podcasts, porque dependendo do público você escolhe dois ou três subtemas para falar sobre o que é o livro. Ajuda muito na sua comunicação de vendas."]}, {"n": 7, "titulo": "Mandar o livro para leitura crítica", "objetivo": "destravar o Gargalo 3 (leitor vira fã).", "texto": ["Você me contou que o livro passou por revisão ortográfica profissional, mas não passou por leitura crítica. Como você está pensando numa segunda edição com mais exemplares, esse é o momento certo.", "O leitor crítico é um especialista no seu gênero (não ficção) que lê o livro inteiro e devolve um parecer com os pontos fortes, os pontos que podem melhorar e sugestões concretas. No seu caso, alguém especializado em não ficção vai bater o olho e já identificar pontos que podem ser melhor aproveitados.", "Eu penso muito que um livro não é feito só pelo autor, mas por um conjunto de mãos que trabalham para entregar a melhor versão dele. E leitura crítica é uma coisa que todo autor faz, inclusive os consagrados.", "Por que isso está ligado ao terceiro gargalo: pode acontecer de você trabalhar ativamente na divulgação, o livro vender, mas ele vender ainda mais se pegasse o efeito boca a boca. E o boca a boca tem muito a ver com a qualidade técnica do livro estar muito boa. O seu maior vendedor não vai ser você, vai ser o leitor que virou fã.", "Então, para essa segunda edição, vale passar por essa etapa e aumentar o potencial de um livro que já está vendendo bem."]}]}, {"n": 3, "nome": "RENOVAÇÃO DE PÚBLICO", "prazo": "a partir de 60 dias, é aqui que o seu gargalo principal se resolve", "intro": ["Antes das tarefas desta fase, dois conceitos que valem para todas elas.", "Soft marketing. A ideia não é falar “compre o meu livro”, e sim falar de assuntos que estão no interesse dessa pessoa, deixando a venda vir como consequência. Fica desconfortável pro autor e cansativo pro leitor quando a comunicação é só venda direta.", "Não perseguir viralização. Viralizar, para um autor, não é necessariamente bom, porque as pessoas que vão chegar não são público comprador. O que a gente quer são conteúdos que conversem sempre com os temas do livro, para atrair quem realmente tem a ver com ele."], "tarefas": [{"n": 8, "titulo": "Produzir conteúdo em texto: LinkedIn e newsletter", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["Olhando o seu caso, eu iria muito para o LinkedIn e para a linha de blog ou newsletter. Você gosta de escrever, escreve desde criança, e escrita é um ponto forte seu. Vamos começar com seus pontos fontes e depois, quem sabe, ir testando aos poucos outros formatos.", "No LinkedIn: artigos e reflexões, puxando pontos do livro. É o canal onde a sua trajetória corporativa pesa mais.", "Na newsletter ou blog: relatos de viagem. Você pode ir contando histórias que aconteceram durante o Caminho e trazendo uma reflexão a partir delas.", "É uma fonte quase infinita de conteúdo, e o seu material já existe, é só organizar.", "Uma plataforma que vale conhecer é o Substack. Ela é especializada em newsletter: você publica o artigo lá, existe um público de gente que gosta de ler na própria plataforma, e o texto também chega por e-mail para quem assina."]}, {"n": 9, "titulo": "Testar formatos no Instagram", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["O Instagram do livro é novo e ainda não foi divulgado, então tudo que vocês postarem agora é teste. E tudo bem que seja: é assim que vocês vão descobrir o que funciona.", "Posts estáticos e carrosséis valem muito a pena, Helena. Aqueles ganchos que você comentou, do tipo “o que o Caminho não me ensinou”, funcionam bem. Só tomaria cuidado com a linguagem institucional, porque as pessoas tendem a se afastar de um feed que parece de vendas. Aproveita as fotos que o Paulo tirou como fundo.", "Vale testar vídeo também. Um relato de um trecho da viagem, numa edição mais solta, mais freestyle, sem muito corte. E dá pra testar em vários formatos:", "carrossel, vídeo curto de um minuto e meio, vídeo mais longo. Dependendo, você descobre que gosta de falar bastante e acaba indo pro YouTube.", "Três categorias de post pra testar:", "1. Curiosidade — “três coisas que eu aprendi no Caminho da Fé”", "2. Dúvida ou problema que a pessoa tem — “como se preparar para o Caminho”", "3. Prontidão — “tudo que você precisa saber sobre o Caminho está aqui”", "Vocês vão vendo quais ficam mais atrativos para esse público. E lembrando:", "esses títulos são para pessoas com mais consciência, vocês podem testar títulos que tenham a ver com os temas que vocês listaram anteriormente.", "Duas observações importantes:", "Vai na vibe do orgânico, sem posts hiper elaborados. O Caminho da Fé não combina com sofisticação, e a imagem do Carlos já traz essa proximidade naturalmente.", "E não descartem uma ideia só porque ela não performou. Testem a mesma ideia em outro formato antes de abandonar."]}, {"n": 10, "titulo": "Entrar nas comunidades de peregrinação", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["Teve ano em que mais de 500 mil pessoas fizeram o Caminho, então existe um público bem relevante para ir atrás. E uma parte considerável dele está organizada em grupos de pessoas que estão se preparando para a peregrinação.", "Um ponto importante sobre o Facebook: foquem em grupos, não em página. Hoje uma página publicando posts não performa bem. O que funciona por lá são as comunidades, e é nelas que vocês devem entrar para encontrar essas pessoas.", "E aqui vale pensar em quem é essa pessoa que decide fazer o Caminho, quais são as crenças que levam alguém a se dispor a uma experiência muitas vezes desconfortável. Eu enxergo quatro frentes principais, e você consegue falar sobre isso com muito mais propriedade do que eu:", "● A fé, o que o Caminho significa para uma pessoa cristã ● A cultura, o que ele representa historicamente para aquele lugar ● O esporte, para quem encara como desafio físico ● O autoconhecimento, para quem busca uma transformação pessoal Essas quatro frentes rendem conteúdo para muito tempo, e cada uma conversa com um perfil diferente de pessoa."]}, {"n": 11, "titulo": "Abordar empresas para palestras e vendas em lote", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["Carlos, essa é a tarefa com maior potencial do seu plano, e o motivo é que você já começou sozinho. Metade das suas 280 vendas foi corporativa, você entregou 20 livros para uma empresa outro dia, e você me contou que o seu livro de 2004 foi usado como ferramenta em cursos e palestras de pelo menos três corporações. Isso não foi acaso, é uma tendência muito forte no nicho de não ficção e de carreira.", "A gente tem muitos alunos desses nichos que fazem exatamente essa movimentação: entram em contato com empresas para palestrar para os funcionários, e a empresa leva X livros junto.", "Por que isso funciona tão bem com o seu livro: ele é um compilado de experiências, crenças e valores que dá pra extrair e aplicar no contexto corporativo. Dá pra puxar autoconhecimento, perseverança, mindset, empatia, como atender um cliente, como enxergar e valorizar as pessoas.", "Você já tem o repertório, e com a lista da Tarefa 6 em mãos vai ficar ainda mais fácil montar cada abordagem.", "E você tem uma vantagem rara aqui: trinta e cinco anos no mundo corporativo, terminando como diretor executivo e superintendente. Você fala a língua de quem decide.", "Como fazer:", "1. Monte uma oferta clara combinando palestra e livros. Pode ser uma promoção do tipo: a empresa contrata a palestra e leva tantos exemplares.", "2. Fique atento a datas temáticas e eventos da empresa. Aniversário da companhia, semana de alguma data comemorativa, encontro de equipe. Dá muito pra puxar um ensinamento do livro que case com o tema do momento.", "3. Use a lista de subtemas para adaptar a mesma palestra a diferentes empresas.", "Você me disse que tem alguma limitação para falar em público quando o tema é abstrato, mas que sobre o Caminho se sente absolutamente à vontade, com segurança e sem nenhuma arrogância. Então aqui o terreno é todo seu: o único assunto sobre o qual você se sente plenamente seguro é exatamente o que as empresas querem ouvir.", "E esse caminho pode te dar um retorno financeiro melhor do que o próprio livro. Por aqui a gente tem alunos que conseguem cobrar entre R$ 5.000 e R$ 10.000 por palestra. O que faz esse valor subir não é só o tempo de palco: é o quanto você consegue comprovar. Quantas vezes já palestrou, para quem, e o que as pessoas disseram depois.", "Por isso comece aos poucos, e se fizer sentido, com uma palestra gratuita.", "Mas não encare isso como trabalho de graça, encare como a produção do seu material de venda. Você sai dali com o que não tinha antes: imagens suas num palco, uma plateia ouvindo, e o nome de uma empresa que já te recebeu. É isso que a próxima empresa vai querer ver antes de fechar, e é isso que te dá segurança para falar de preço.", "Então registre tudo. Combine antes com quem está organizando:", "1. Fotos suas falando, de preferência com a plateia aparecendo.", "2. Um trecho curto em vídeo, nem que seja gravado no celular da Helena.", "3. Um depoimento de quem contratou, pedido na hora, ainda no calor do evento. Depois esfria e some.", "Esse material tem duas vidas. A primeira é alimentar o seu Instagram e o seu LinkedIn, porque conteúdo de palestra constrói autoridade muito mais rápido do que qualquer post sobre o livro. A segunda é virar anexo de proposta quando você for abordar a próxima empresa.", "É o mesmo princípio dos depoimentos da Tarefa 5: a prova de que funcionou é o que destrava a próxima. E a cada palestra nova, você refaz esse registro e sobe um degrau no preço."]}, {"n": 12, "titulo": "Entrar no circuito presencial", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["A renovação de público não acontece só online. No seu caso, o presencial tem um peso grande, porque você conversa muito bem com as pessoas ao vivo.", "Como fazer:", "1. Mapeie eventos da sua cidade e da região: eventos literários, encontros do pessoal de trilha, a comunidade de peregrinação, qualquer coisa que reúna gente que tenha a ver com o tema.", "2. Treine o seu pitch de 30 segundos: é o tempo que você tem quando aborda alguém, e o objetivo é despertar o interesse o suficiente para ter uma conversa mais aprofundada.", "3. Leve sempre alguns exemplares. Não deixe as vendas acontecerem apenas pelo Mercado Livre, aproveite o contato pessoal."]}, {"n": 13, "titulo": "Participar de podcasts e aproveitar os cortes", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["Essa já está acontecendo, e que bom: você me contou que vai participar de dois podcasts, um da sua região e um de um autor que fala sobre o Caminho, com boa visualização dentro do público específico. Ótimos dois primeiros.", "Podcast é uma oportunidade muito boa no seu caso, porque você tem uma experiência enorme de carreira e de mercado, e isso rende conteúdo bem interessante. Você pode contar histórias do Caminho, trazer reflexões sobre desenvolvimento pessoal, falar sobre autoconhecimento.", "E o melhor é o que vem depois: de uma gravação de podcast você consegue tirar dezenas de cortes, o que te dá conteúdo por um bom tempo sem precisar produzir nada novo. A gente usa muito essa estratégia com a Dany:", "se vocês olharem o Instagram dela, tem muitos cortes de podcast, e são justamente os que mais performam para conseguir público.", "Alguns podcasts cobram uma taxa para receber convidados, então vale avaliar caso a caso.", "E com a lista de subtemas da Tarefa 6 em mãos, você chega nessas conversas sabendo exatamente o que quer falar."]}, {"n": 14, "titulo": "Testar influenciadores e assessoria de imprensa", "objetivo": "destravar o Gargalo 1 (renovação de público).", "texto": ["São duas frentes diferentes, as duas de teste.", "Influenciadores. A gente pensou primeiro no nicho de viagens, que é o mais óbvio. Mas vale testar também influenciadores de desenvolvimento pessoal, porque os subtemas do seu livro conversam muito com esse público.", "Helena, aqui vale um teste de linha editorial: vai acompanhando quais temas do seu pai têm mais tração. Se é o autoconhecimento, se é a fé, se é o lado esportivo. Você pode montar uma planilha de temas e ir testando conteúdos diferentes para públicos diferentes, e isso vai indicar quais influenciadores fazem mais sentido abordar.", "Assessoria de imprensa. Você comentou no formulário que já teve algumas matérias, então é uma linha que você pode testar.", "O cuidado aqui é sempre metrificar o resultado, e principalmente ajustar a expectativa: assessoria de imprensa não costuma retornar em venda de livro.", "Não é que sai uma matéria e você vende 50 exemplares. O que ela traz é autoridade.", "Por isso o segredo é reaproveitar: quando sair uma matéria, use aquele material na rede social, no blog, no LinkedIn, para ir construindo autoridade ao longo do tempo. E é uma porta de entrada boa para empresas, porque uma pessoa de RH que lê uma matéria trazendo um dos temas do seu livro acaba te enxergando como alguém para contratar. Funciona bem como marketing local também, o que facilita a sua ida nos locais da região."]}]}], "extras": [], "assinatura": {"nome": "Luciana", "cargo": "Time de especialistas · The Book Business"}}, "notas": [["Qualidade do livro", 9], ["Potencial de venda", 9], ["Autoridade no tema", 9], ["Rede de contatos", 8], ["Habilidade de vender", 8], ["Conhecimento do mercado", 8], ["Clareza do próximo passo", 6], ["Divulgação até hoje", 5], ["Presença nas redes", 5]]};
+const P = D.plano, esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const total = P.fases.reduce((n, f) => n + f.tarefas.length, 0);
+let feitas = {}; try { feitas = JSON.parse(localStorage.getItem('plano_demo') || '{}'); } catch (e) {}
+function paras(lista, opt) {
+  return (lista || []).map(p => {
+    if (/link da sua reunião/i.test(p)) return `<a class="video" href="#" onclick="return false"><span class="play">▶</span><span>Assistir à gravação da nossa reunião<small>1h · assista quantas vezes quiser</small></span></a>`;
+    const fm = p.match(/^(DESCONHECIDOS\s*→.*?FÃS)\s*(.*)$/);
+    if (fm) return `<div class="funil">${fm[1].split('→').map(x => `<div>${esc(cap(x.trim()))}</div>`).join('')}</div>${fm[2] ? `<p>${esc(fm[2])}</p>` : ''}`;
+    const g = p.match(/^(Gargalo \d+ — [^)]*\))\s*(.*)$/) || p.match(/^(Gargalo \d+ — [^.]+\.)\s*(.*)$/);
+    if (g && g[1].length < 90) return `<p class="gargalo">${esc(g[1])}</p>${g[2] ? `<p>${esc(g[2])}</p>` : ''}`;
+    const n = p.match(/^(\d+)[.)]\s+(.*)$/);
+    if (n) return `<div class="passo"><b>${n[1]}.</b><span>${esc(n[2])}</span></div>`;
+    return `<p>${esc(p)}</p>`;
+  }).join('');
+}
+function sec(id, s, titulo) { if (!s) return ''; return `<section class="sec" id="${id}"><h2>${esc(titulo || cap(s.titulo))}</h2>${paras(s.texto)}</section>`; }
+function render() {
+  const S = P.secoes;
+  const notas = D.notas ? `<div class="notas"><span class="tt">Como você se avaliou no questionário</span>${D.notas.map(([t, v]) => `<div class="nota ${v >= 8 ? 'forte' : ''}"><span>${esc(t)}</span><span class="b"><i style="width:${v * 10}%"></i></span><strong>${v}</strong></div>`).join('')}</div>` : '';
+  document.getElementById('app').innerHTML = `
+  <div class="topo"><img src="dany-rosto.webp" alt="Dany Sakugawa" width="320" height="320"><div><small>Diagnóstico ao vivo + Plano de Ação</small><b>Time da Dany Sakugawa</b></div></div>
+  <p class="olho">Reunião realizada em ${esc(P.reuniao)}</p>
+  <h1>${esc(D.nome)}, este é o seu plano.<em>${esc(D.livro)}</em></h1>
+  <div class="indice">${[['como','Como funciona'],['teoria','A teoria'],['onde','Onde você está'],...P.fases.map(f => ['fase' + f.n, 'Fase ' + f.n]),['depois','Pra depois'],['fechar','Para fechar']].filter(([id]) => id.startsWith('fase') || S[id]).map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</div>
+  <div class="prog"><b id="progTxt"></b><div class="bar"><i id="progBar"></i></div></div>
+  ${sec('como', S.como)}
+  ${sec('teoria', S.teoria)}
+  ${S.onde ? `<section class="sec" id="onde"><h2>${esc(cap(S.onde.titulo))}</h2>${paras(S.onde.texto)}${notas}</section>` : ''}
+  ${P.fases.map(f => `<section class="fase" id="fase${f.n}"><span class="num">Fase ${f.n} de ${P.fases.length}</span><h2>${esc(cap(f.nome))}</h2>${f.prazo ? `<div class="prazo">Prazo: ${esc(f.prazo)}</div>` : ''}${paras(f.intro)}
+    ${f.tarefas.map(t => `<div class="tarefa ${feitas[t.n] ? 'feita' : ''}" id="t${t.n}"><div class="tcab" onclick="abre(${t.n})"><span class="n">${t.n}</span><span><h3>${esc(t.titulo)}</h3>${t.objetivo ? `<div class="obj">Objetivo: ${esc(t.objetivo)}</div>` : ''}</span><span class="seta">⌄</span></div>
+      <div class="tcorpo">${paras(t.texto)}<label class="feito"><input type="checkbox" ${feitas[t.n] ? 'checked' : ''} onchange="marca(${t.n}, this.checked)"> Marcar como feita</label></div></div>`).join('')}</section>`).join('')}
+  ${sec('depois', S.depois)}
+  ${sec('horizontes', S.horizontes, S.horizontes ? cap(S.horizontes.titulo) : '')}
+  ${S.fechar ? `<section class="sec" id="fechar"><h2>Para fechar</h2>${paras(S.fechar.texto)}${P.assinatura ? `<div class="ass"><b>${esc(P.assinatura.nome)}</b><span>${esc(P.assinatura.cargo)}</span></div>` : ''}</section>` : ''}
+  <section class="sec"><h2>Seus materiais</h2><div class="mat">
+    <a href="#" onclick="return false"><span class="ic">▶</span><span>Gravação da reunião<small>1h · assista quantas vezes quiser</small></span></a>
+    <a href="#" onclick="return false"><span class="ic">PDF</span><span>Este plano em PDF<small>para imprimir ou guardar</small></span></a>
+  </div></section>
+  <section class="sec"><h2>Quer seguir com o time?</h2><p>Este plano é para você executar. Se quiser fazer isso com acompanhamento, a Dezza mostra os caminhos que fazem sentido para o seu momento.</p><a class="btn" href="#" onclick="return false">Falar com a Dezza</a></section>
+  <p class="rodape">Este plano é pessoal e foi feito para você.</p>`;
+  prog();
+}
+function prog() { const n = Object.values(feitas).filter(Boolean).length; document.getElementById('progTxt').textContent = `${n} de ${total} tarefas feitas`; document.getElementById('progBar').style.width = (n / total * 100) + '%'; }
+function abre(n) { document.getElementById('t' + n).classList.toggle('aberta'); }
+function marca(n, v) { feitas[n] = v; try { localStorage.setItem('plano_demo', JSON.stringify(feitas)); } catch (e) {} document.getElementById('t' + n).classList.toggle('feita', v); prog(); }
+render();
 </script>
 </body>
 </html>
