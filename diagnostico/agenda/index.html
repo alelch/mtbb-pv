@@ -98,7 +98,8 @@ h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-s
 .quando small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--laranja);margin-bottom:6px}
 .quando b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
 .quando b.h span{font-size:13px;font-weight:600;opacity:.7}
-.quando .meet{display:inline-block;margin-top:12px;color:var(--branco);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.quando .cal{display:block;margin-top:16px;background:#FFCC00;color:#111;text-align:center;font-weight:800;font-size:15px;letter-spacing:.02em;text-transform:uppercase;padding:14px 16px;text-decoration:none;border-radius:4px}
+.quando .meet{font-size:13px!important;font-weight:600!important;opacity:.8;word-break:break-all;display:inline-block;margin-top:12px;color:var(--branco);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
 .fechar{border-left:4px solid #25a244;background:#eef8f0;padding:12px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:2px}
 .fechar b{font-size:16px}.fechar span{font-size:14px;color:var(--tinta-72)}
 .vai{list-style:none;margin:0;padding:0;border-left:2px solid var(--tinta-12);margin-left:6px}
@@ -137,7 +138,7 @@ async function api(corpo){
 }
 function dezza(txt){ const T=String(txt||'Precisa de ajuda?').replace(/[,]$/,'?'); return `<a class="dezza" href="${DEZZA}" target="_blank" rel="noopener"><span class="dz-av">D</span><span class="dz-tx"><small>${T}</small><b>Fale com a Dezza, do nosso time</b><em>Responde pelo WhatsApp</em></span><span class="dz-seta">→</span></a>`; }
 function pedeEmail(msg){
-  app.innerHTML=`<h1>Escolha o dia e o horário da sua reunião</h1>
+  app.innerHTML=`<div class="trilha" aria-label="Etapas do Diagnóstico"><div><i></i>Questionário</div><div class="agora"><i></i>Agenda</div><div><i></i>Reunião</div><div><i></i>Plano</div></div><h1>Escolha o dia e o horário da sua reunião</h1>
   ${msg?`<div class="aviso">${msg}</div>`:''}
   <p class="lead">Digite o e-mail que você usou na compra do Diagnóstico.</p>
   <div class="q" style="border:0;padding-top:0"><input type="email" id="em" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="seu@email.com" value="${esc(email)}"><p class="aj">⚠️ Use <b>o mesmo e-mail da compra</b> do Diagnóstico.</p></div>
@@ -186,6 +187,12 @@ function render(){
   const v=document.getElementById('volta'); if(v) v.onclick=()=>{ trocando=false; escolhido=null; render(); };
   const ok=document.getElementById('ok'); if(ok) ok.onclick=marcar;
 }
+// 02/12: botão de calendário (Google Agenda) com o horário e o link do Meet
+function calLink(inicio, meet){
+  const a=new Date(inicio), b=new Date(a.getTime()+3600000), f=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const det='Diagnóstico do Autor + Plano de Ação AO VIVO, com o time da The Book Business.'+(meet?'\nLink da reunião: '+meet:'');
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Diagnóstico AO VIVO')+'&dates='+f(a)+'/'+f(b)+'&details='+encodeURIComponent(det)+(meet?'&location='+encodeURIComponent(meet):'');
+}
 // 02/12: tela de obrigado clara ("tem que ser uma tela de obrigado, cheguei, pode fechar")
 function obrigado(nome, inicio, meet, voltou){
   const okMeet = meet && /^https:\/\/meet\.google\.com\//.test(meet);
@@ -193,6 +200,7 @@ function obrigado(nome, inicio, meet, voltou){
     <h1>${voltou?'Sua reunião está marcada':'Tudo certo'}${nome?', '+esc(nome):''}!</h1>
     <p class="lead">${voltou?'Está tudo certo com o seu horário.':'A sua reunião do Diagnóstico AO VIVO está marcada.'}</p>
     <div class="quando"><small>Sua reunião</small><b>${esc(fDia(inicio))}</b><b class="h">às ${esc(fHora(inicio))} <span>(horário de Brasília)</span></b>
+      <a class="cal" href="${calLink(inicio, okMeet?meet:'')}" target="_blank" rel="noopener">Adicionar ao meu calendário</a>
       ${okMeet?`<a class="meet" href="${esc(meet)}" target="_blank" rel="noopener">Link da reunião: ${esc(meet.replace('https://',''))}</a>`:''}</div>
     <div class="fechar"><b>Pronto. Você já pode fechar esta página.</b><span>Tudo o que você precisa vai chegar até você:</span></div>
     <ul class="vai">

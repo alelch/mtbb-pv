@@ -129,6 +129,7 @@ textarea{min-height:110px;resize:vertical}
 .fecho{border-top:1px solid var(--tinta-12);margin-top:22px;padding-top:18px}
 .ass{font-weight:700;color:var(--tinta)!important}
 .abrindo .topo,.abrindo .barra{display:none}
+.abrindo .mini{display:none!important}
 .cta{position:sticky;bottom:0;background:linear-gradient(transparent,var(--branco) 30%);padding:26px 0 calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 @media (max-width:520px){.cta .btn{width:100%;text-align:center}.cta .salvo{width:100%;text-align:center;margin:0}}
 
@@ -179,7 +180,7 @@ textarea{min-height:110px;resize:vertical}
 .sl-val{display:flex;align-items:baseline;gap:10px;margin:0 0 14px;min-height:46px}
 .sl-val b{font-size:42px;font-weight:900;line-height:1;color:var(--tinta);min-width:56px}
 .sl-val span{font-size:16px;font-weight:700;color:var(--laranja)}
-.sl.vazio .sl-val b{color:rgba(10,10,10,.2)}
+.sl.vazio .sl-val b{display:none}
 .sl.vazio .sl-val span{color:var(--tinta-50);font-weight:600}
 .sl input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:36px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y}
 .sl input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--laranja) var(--p),rgba(10,10,10,.1) var(--p))}
@@ -188,9 +189,11 @@ textarea{min-height:110px;resize:vertical}
 .sl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border-radius:50%;background:var(--tinta);border:4px solid var(--branco);box-shadow:0 2px 8px rgba(0,0,0,.25);margin-top:-11px}
 .sl input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:var(--tinta);border:4px solid var(--branco);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .sl.vazio input[type=range]::-webkit-slider-runnable-track{background:rgba(10,10,10,.1)}
-.sl.vazio input[type=range]::-webkit-slider-thumb{background:#bdbdbd}
+.sl.vazio input[type=range]::-webkit-slider-thumb{opacity:0}
 .sl.vazio input[type=range]::-moz-range-progress{background:transparent}
-.sl.vazio input[type=range]::-moz-range-thumb{background:#bdbdbd}
+.sl.vazio input[type=range]::-moz-range-thumb{opacity:0}
+.sl-marcas span{cursor:pointer}
+.sl.vazio .sl-marcas span{color:var(--tinta)}
 .sl input[type=range]:focus-visible{outline:none}
 .sl input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px rgba(254,119,67,.35)}
 .sl-marcas{display:flex;justify-content:space-between;padding:4px 6px 0;font-size:12.5px;font-weight:700;color:var(--tinta-50)}
@@ -222,7 +225,7 @@ textarea{min-height:110px;resize:vertical}
   <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div class="barra" aria-hidden="true"><i id="barra"></i></div>
   <div id="app"><p class="lead">Carregando…</p></div>
-  <p class="versao">versão 02/12 · 21h</p>
+  <p class="versao">versão 02/12 · 21h30</p>
 </main>
 <script>
 (function(){
@@ -309,7 +312,7 @@ function campo(q,unico){
     return `<div class="trilhaL" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" data-i="${i}" aria-pressed="${i===si}" class="${si>=0&&i<si?'feito':''}${i===si?' aqui':''}"><span class="no">${i+1}</span><span class="tx">${esc(o)}<em>Você está aqui</em></span></button>`).join('')}</div>`; }
   if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
     return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}${q.opsD&&q.opsD[i]?`<small class="od">${esc(q.opsD[i])}</small>`:''}</span></button>`).join('')}</div>`; }
-  if(q.tipo==='nota') return `<div class="sl${v?'':' vazio'}" data-q="${q.id}"><div class="sl-val"><b>${v||'–'}</b><span>${v?ROT(v):'Arraste para escolher'}</span></div>
+  if(q.tipo==='nota') return `<div class="sl${v?'':' vazio'}" data-q="${q.id}"><div class="sl-val"><b>${v||'–'}</b><span>${v?ROT(v):'Toque no número da sua nota'}</span></div>
     <input type="range" min="1" max="10" step="1" value="${v||5}" aria-label="${esc(q.p)}" style="--p:${((v||5)-1)/9*100}%">
     <div class="sl-marcas" aria-hidden="true">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<span>${k}</span>`).join('')}</div></div>
     <div class="esc2-leg"><span><b>1</b> = muito fraco</span><span><b>10</b> = excelente</span></div>`;   // 02/12: slider de 1 a 10 (pedido do Alexandre)
@@ -345,6 +348,7 @@ function redesLe(v){ const o={}; String(v||'').split(' · ').forEach(p=>{ const 
 const ROT=n=>{ n=+n; return n<=2?'muito fraco':n<=4?'fraco':n<=6?'médio':n<=8?'bom':'excelente'; };
 function ligaSlider(){ const box=app.querySelector('.sl'); if(!box) return; const r=box.querySelector('input'), q=box.dataset.q;
   const marca=()=>{ R[q]=r.value; box.classList.remove('vazio'); box.querySelector('.sl-val b').textContent=r.value; box.querySelector('.sl-val span').textContent=ROT(r.value); r.style.setProperty('--p',((r.value-1)/9*100)+'%'); const ok=app.querySelector('.ok-linha'); if(ok) ok.style.display=''; const em=document.getElementById('erro'); if(em) em.textContent=''; };
+  box.querySelectorAll('.sl-marcas span').forEach(s=>s.addEventListener('click',()=>{ r.value=s.textContent; marca(); }));
   r.addEventListener('input',marca); r.addEventListener('change',marca); r.addEventListener('pointerup',marca); r.addEventListener('keyup',ev=>{ if(ev.key!=='Enter') marca(); }); }
 function lerTela(){
   if(tela<0||tela>=TELAS.length) return;
