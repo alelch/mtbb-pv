@@ -94,7 +94,7 @@ function render() {
   const S = P.secoes;
   const notas = D.notas ? `<div class="notas"><span class="tt">Como você se avaliou no questionário</span>${D.notas.map(([t, v]) => `<div class="nota ${v >= 8 ? 'forte' : ''}"><span>${esc(t)}</span><span class="b"><i style="width:${v * 10}%"></i></span><strong>${v}</strong></div>`).join('')}</div>` : '';
   document.getElementById('app').innerHTML = `
-  <div class="topo"><img src="dany-rosto.webp" alt="Dany Sakugawa" width="320" height="320"><div><small>Diagnóstico ao vivo + Plano de Ação</small><b>Time da Dany Sakugawa</b></div></div>
+  <div class="topo"><div><small>Diagnóstico ao vivo + Plano de Ação</small><b>Time da Dany Sakugawa</b></div></div>
   <p class="olho">Reunião realizada em ${esc(P.reuniao)}</p>
   <h1>${esc(D.nome)}, este é o seu plano.<em>${esc(D.livro)}</em></h1>
   <div class="indice">${[['como','Como funciona'],['teoria','A teoria'],['onde','Onde você está'],...P.fases.map(f => ['fase' + f.n, 'Fase ' + f.n]),['depois','Pra depois'],['fechar','Para fechar']].filter(([id]) => id.startsWith('fase') || S[id]).map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</div>
