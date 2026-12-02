@@ -213,14 +213,14 @@ textarea{min-height:110px;resize:vertical}
 .grupo .fld .ms{display:none;font-size:13px;font-weight:600;color:var(--erro);margin:6px 0 0}
 .grupo .fld.inv .ms{display:block}
 </style>
-<link rel="stylesheet" href="../marca.css?v=2">
+<link rel="stylesheet" href="../marca.css?v=3">
 </head>
 <body>
 <main class="wrap">
   <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div class="barra" aria-hidden="true"><i id="barra"></i></div>
   <div id="app"><p class="lead">Carregando…</p></div>
-  <p class="versao">versão 02/12 · 19h30</p>
+  <p class="versao">versão 02/12 · 20h</p>
 </main>
 <script>
 (function(){
@@ -444,7 +444,7 @@ function fim(){
   <div class="trilha" aria-label="Etapas do Diagnóstico"><div class="feito"><i></i>Questionário</div><div class="agora"><i></i>Agenda</div><div><i></i>Reunião</div><div><i></i>Plano</div></div>
   <div class="cartao"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Os horários livres aparecem na próxima tela. O convite com o link da reunião chega no e-mail da sua compra.</p>
    <a class="btn" id="irAgenda" href="${AGENDA}${token?'?t='+encodeURIComponent(token):''}">Escolher dia e horário</a>
-   <p style="margin:14px 0 0;font-size:14px">Nenhum horário serve? <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p></div>
+   </div><a class="dezza" href="${DEZZA}" target="_blank" rel="noopener"><span class="dz-av">D</span><span class="dz-tx"><small>Nenhum horário serve?</small><b>Fale com a Dezza, do nosso time</b><em>Responde pelo WhatsApp</em></span><span class="dz-seta">→</span></a>
   <ul class="linha" style="margin-top:22px"><li>A reunião dura 1h, é com o time da Dany e é gravada</li><li>Em até 5 dias úteis depois dela, você recebe o seu Plano de Ação por escrito</li></ul></div>`;
   // sem link pessoal: a agenda reconhece a pessoa pelo e-mail que ela acabou de preencher (passa pelo navegador, não pela URL)
   try{ if(R.email) sessionStorage.setItem('diag_agenda_email', String(R.email).trim().toLowerCase()); }catch(e){}

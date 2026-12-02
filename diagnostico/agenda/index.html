@@ -90,8 +90,23 @@ h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-s
 #em:focus{border-color:var(--laranja);box-shadow:0 0 0 3px rgba(254,119,67,.18)}
 .aj{font-size:13px;color:var(--tinta-72);margin:8px 0 0}
 #barra{display:none}.barra{display:none}
+
+/* tela de obrigado */
+.obg .lead{margin-bottom:18px}
+.obg .selo{margin-top:8px}
+.quando{background:var(--tinta);color:var(--branco);padding:18px 18px 16px;border-radius:12px;margin:0 0 18px}
+.quando small{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--laranja);margin-bottom:6px}
+.quando b{display:block;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.2}
+.quando b.h span{font-size:13px;font-weight:600;opacity:.7}
+.quando .meet{display:inline-block;margin-top:12px;color:var(--branco);font-weight:700;font-size:14.5px;text-decoration:underline;text-underline-offset:3px}
+.fechar{border-left:4px solid #25a244;background:#eef8f0;padding:12px 14px;margin:0 0 14px;display:flex;flex-direction:column;gap:2px}
+.fechar b{font-size:16px}.fechar span{font-size:14px;color:var(--tinta-72)}
+.vai{list-style:none;margin:0;padding:0;border-left:2px solid var(--tinta-12);margin-left:6px}
+.vai li{position:relative;padding:0 0 12px 20px;font-size:15px;color:var(--tinta-72)}
+.vai li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--branco);border:2px solid var(--laranja)}
+.vai li b{color:var(--tinta)}
 </style>
-<link rel="stylesheet" href="../marca.css?v=2">
+<link rel="stylesheet" href="../marca.css?v=3">
 </head>
 <body>
 <main class="wrap">
@@ -120,7 +135,7 @@ async function api(corpo){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({t:token,e:email,m:manual?'1':''},corpo))});
   return r.json();
 }
-function dezza(txt){ return `<p style="margin-top:18px;font-size:14.5px">${txt||'Precisa de ajuda?'} <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p>`; }
+function dezza(txt){ const T=String(txt||'Precisa de ajuda?').replace(/[,]$/,'?'); return `<a class="dezza" href="${DEZZA}" target="_blank" rel="noopener"><span class="dz-av">D</span><span class="dz-tx"><small>${T}</small><b>Fale com a Dezza, do nosso time</b><em>Responde pelo WhatsApp</em></span><span class="dz-seta">→</span></a>`; }
 function pedeEmail(msg){
   app.innerHTML=`<h1>Escolha o dia e o horário da sua reunião</h1>
   ${msg?`<div class="aviso">${msg}</div>`:''}
@@ -136,7 +151,8 @@ async function carregar(){
   try{ dados=await api({a:'horarios'}); }catch(e){ app.innerHTML=`<h1>Não consegui carregar a agenda</h1><p class="lead">Confira a sua internet e tente de novo.</p><div class="acoes"><button class="btn" type="button" onclick="location.reload()">Tentar de novo</button></div>${dezza()}`; return; }
   if(!dados.ok){
     if(dados.erro==='nao_achei'){ if(token){ token=''; } return pedeEmail(email?'Não encontrei uma compra do Diagnóstico com esse e-mail. Confira se é o mesmo e-mail da compra.':''); }
-    if(dados.erro==='cancelado'){ app.innerHTML=`<h1>Não encontrei uma compra ativa</h1><p class="lead">Essa compra do Diagnóstico não está ativa.</p>${dezza('Se isso não está certo,')}`; return; }
+    if(dados.erro==='sem_compra'){ app.innerHTML=`<h1>Não encontrei a sua compra</h1><p class="lead">A agenda abre para quem comprou o Diagnóstico AO VIVO. Se você comprou com outro e-mail, a Dezza resolve rapidinho.</p>${dezza('Comprou com outro e-mail?')}`; return; }
+    if(dados.erro==='cancelado'){ app.innerHTML=`<h1>Não encontrei uma compra ativa</h1><p class="lead">Essa compra do Diagnóstico não está ativa.</p>${dezza('Acha que isso não está certo?')}`; return; }
     app.innerHTML=`<h1>Não consegui carregar a agenda</h1><p class="lead">Tente de novo daqui a pouco.</p>${dezza()}`; return;
   }
   escolhido=null; render();
@@ -150,16 +166,12 @@ function render(){
   }
   let topo='';
   if(d.ja && !trocando){
-    app.innerHTML=`<div class="trilha"><div class="feito"><i></i>Questionário</div><div class="feito"><i></i>Agenda</div><div class="agora"><i></i>Reunião</div><div><i></i>Plano</div></div><h1>Sua reunião está marcada${nome?', '+nome:''}</h1>
-    <div class="marcada"><b>${esc(fDia(d.ja.inicio))}, às ${esc(fHora(d.ja.inicio))}</b>
-      ${d.ja.meet && /^https:\/\/meet\.google\.com\//.test(d.ja.meet)?`Link da reunião: <a href="${esc(d.ja.meet)}" target="_blank" rel="noopener">${esc(d.ja.meet.replace('https://',''))}</a>`:'O link da reunião está no convite que chegou no seu e-mail.'}</div>
-    <p class="lead">O convite com o link do Google Meet está no seu e-mail. A reunião dura 1 hora e é gravada.</p>
-    <div class="acoes"><button class="btn2" type="button" id="trocar">Preciso trocar o horário</button></div>${dezza()}`;
+    app.innerHTML=obrigado(d.nome, d.ja.inicio, d.ja.meet, true);
     document.getElementById('trocar').onclick=()=>{ trocando=true; render(); };
     return;
   }
   const slots=d.slots||[];
-  if(!slots.length){ app.innerHTML=`<h1>${trocando?'Trocar o horário':'Escolha o horário'}</h1><p class="lead">Não há horários livres nos próximos dias.</p>${dezza('Para marcar,')}`; return; }
+  if(!slots.length){ app.innerHTML=`<h1>${trocando?'Trocar o horário':'Escolha o horário'}</h1><p class="lead">Não há horários livres nos próximos dias.</p>${dezza('Precisa marcar mesmo assim?')}`; return; }
   const dias={}; slots.forEach(s=>{ (dias[fChave(s)]=dias[fChave(s)]||[]).push(s); });
   const chaves=Object.keys(dias).sort(); const vis=mostrarTudo?chaves:chaves.slice(0,6);
   app.innerHTML=`<div class="trilha" aria-label="Etapas do Diagnóstico"><div class="feito"><i></i>Questionário</div><div class="agora"><i></i>Agenda</div><div><i></i>Reunião</div><div><i></i>Plano</div></div><h1>${trocando?'Escolha o novo horário':'Escolha o dia e o horário'}${!trocando&&nome?', '+nome:''}</h1>
@@ -174,14 +186,29 @@ function render(){
   const v=document.getElementById('volta'); if(v) v.onclick=()=>{ trocando=false; escolhido=null; render(); };
   const ok=document.getElementById('ok'); if(ok) ok.onclick=marcar;
 }
+// 02/12: tela de obrigado clara ("tem que ser uma tela de obrigado, cheguei, pode fechar")
+function obrigado(nome, inicio, meet, voltou){
+  const okMeet = meet && /^https:\/\/meet\.google\.com\//.test(meet);
+  return `<div class="obg"><div class="selo" aria-hidden="true">✓</div>
+    <h1>${voltou?'Sua reunião está marcada':'Tudo certo'}${nome?', '+esc(nome):''}!</h1>
+    <p class="lead">${voltou?'Está tudo certo com o seu horário.':'A sua reunião do Diagnóstico AO VIVO está marcada.'}</p>
+    <div class="quando"><small>Sua reunião</small><b>${esc(fDia(inicio))}</b><b class="h">às ${esc(fHora(inicio))} <span>(horário de Brasília)</span></b>
+      ${okMeet?`<a class="meet" href="${esc(meet)}" target="_blank" rel="noopener">Link da reunião: ${esc(meet.replace('https://',''))}</a>`:''}</div>
+    <div class="fechar"><b>Pronto. Você já pode fechar esta página.</b><span>Tudo o que você precisa vai chegar até você:</span></div>
+    <ul class="vai">
+      <li><b>No seu e-mail</b> (o da compra): o convite com o link do Google Meet.</li>
+      <li><b>No seu WhatsApp</b>: a confirmação e um lembrete na véspera.</li>
+      <li><b>No dia</b>: é só entrar pelo link, no horário. A reunião dura 1 hora e é gravada.</li>
+      <li><b>Depois</b>: em até 5 dias úteis, você recebe o seu Plano de Ação por escrito.</li>
+    </ul>
+    ${voltou?'<div class="acoes"><button class="btn2" type="button" id="trocar">Preciso trocar o horário</button></div>':''}
+    ${dezza(voltou?'Alguma dúvida?':'Precisa trocar o horário?')}</div>`;
+}
 async function marcar(){
   const ok=document.getElementById('ok'); ok.disabled=true; ok.textContent='Marcando…';
   let r; try{ r=await api({a:'marcar',inicio:escolhido}); }catch(e){ r={ok:false,erro:'rede'}; }
   if(r.ok){
-    app.innerHTML=`<div class="selo" aria-hidden="true">✓</div><div class="trilha"><div class="feito"><i></i>Questionário</div><div class="feito"><i></i>Agenda</div><div class="agora"><i></i>Reunião</div><div><i></i>Plano</div></div><h1>Reunião marcada${dados.nome?', '+esc(dados.nome):''}</h1>
-    <div class="marcada"><b>${esc(fDia(r.inicio))}, às ${esc(fHora(r.inicio))}</b>
-      ${r.meet && /^https:\/\/meet\.google\.com\//.test(r.meet)?`Link da reunião: <a href="${esc(r.meet)}" target="_blank" rel="noopener">${esc(r.meet.replace('https://',''))}</a>`:''}</div>
-    <p class="lead">O convite com o link do Google Meet chega no e-mail da sua compra. A reunião dura 1 hora e é gravada. Em até 5 dias úteis depois dela, você recebe o seu Plano de Ação por escrito.</p>${dezza('Precisa trocar o horário?')}`;
+    app.innerHTML=obrigado(dados.nome, r.inicio, r.meet);
     scrollTo(0,0); return;
   }
   if(r.erro==='ocupado'){ await carregar(); const a=document.createElement('div'); a.className='aviso'; a.textContent='Esse horário acabou de ser ocupado. Escolha outro.'; app.insertBefore(a, app.children[1]||null); return; }
