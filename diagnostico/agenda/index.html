@@ -71,11 +71,31 @@ textarea{min-height:110px;resize:vertical}
 .marcada b{display:block;font-size:20px;font-weight:900;letter-spacing:-.02em;margin-bottom:6px}
 .marcada a{color:var(--tinta);font-weight:700}
 .mais{font:inherit;font-weight:700;font-size:14px;border:0;background:none;color:var(--tinta-72);padding:12px 0;cursor:pointer;text-decoration:underline}
+
+/* 02/12: no padrão da abertura do questionário */
+h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-spacing:-.03em!important;line-height:1.14!important;text-transform:none!important}
+.dia{border:0;padding:0;margin:0 0 10px;background:var(--creme);display:grid;grid-template-columns:72px 1fr;align-items:stretch}
+.dia .dt{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--tinta);color:var(--branco);padding:10px 4px;line-height:1.05}
+.dia .dt small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.dia .dt b{font-size:28px;font-weight:900;margin:2px 0}
+.dia .dt em{font-style:normal;font-size:11px;font-weight:700;text-transform:uppercase;opacity:.75}
+.dia .cx{padding:12px 14px}
+.dia .cx>span{display:block;font-size:13px;font-weight:700;color:var(--tinta-50);margin-bottom:8px}
+.horas button{background:var(--branco);border:1.5px solid rgba(10,10,10,.18);border-radius:8px;min-width:84px;padding:11px 18px}
+.horas button:hover{border-color:var(--tinta)}
+.horas button[aria-pressed=true]{background:var(--laranja);border-color:var(--laranja);color:var(--tinta)}
+.conf{border-top:0;box-shadow:0 -8px 24px rgba(0,0,0,.06);padding-left:16px;padding-right:16px;margin:10px -16px 0}
+.conf p{font-size:16px}
+#em{height:56px;padding:0 16px;font-size:17px;background:var(--branco);border:1.5px solid rgba(10,10,10,.22);border-radius:8px}
+#em:focus{border-color:var(--laranja);box-shadow:0 0 0 3px rgba(254,119,67,.18)}
+.aj{font-size:13px;color:var(--tinta-72);margin:8px 0 0}
+#barra{display:none}.barra{display:none}
 </style>
+<link rel="stylesheet" href="../marca.css?v=2">
 </head>
 <body>
 <main class="wrap">
-  <div class="topo"><div><small>Diagnóstico + Plano de Ação AO VIVO</small><b>Dany Sakugawa e time</b></div></div>
+  <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div class="barra" aria-hidden="true"><i id="barra" style="width:100%"></i></div>
   <div id="app"><p class="lead">Carregando os horários…</p></div>
 </main>
@@ -105,7 +125,7 @@ function pedeEmail(msg){
   app.innerHTML=`<h1>Escolha o dia e o horário da sua reunião</h1>
   ${msg?`<div class="aviso">${msg}</div>`:''}
   <p class="lead">Digite o e-mail que você usou na compra do Diagnóstico.</p>
-  <div class="q" style="border:0;padding-top:0"><input type="email" id="em" autocomplete="email" inputmode="email" placeholder="seu@email.com" value="${esc(email)}"></div>
+  <div class="q" style="border:0;padding-top:0"><input type="email" id="em" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="seu@email.com" value="${esc(email)}"><p class="aj">⚠️ Use <b>o mesmo e-mail da compra</b> do Diagnóstico.</p></div>
   <div class="acoes"><button class="btn" id="ir" type="button">Ver horários</button></div>${dezza()}`;
   const ir=()=>{ const v=document.getElementById('em').value.trim().toLowerCase(); if(!/^\S+@\S+\.\S+$/.test(v)){document.getElementById('em').focus();return;} email=v; try{sessionStorage.setItem('diag_agenda_email',v);}catch(e){} carregar(); };
   document.getElementById('ir').onclick=ir;
@@ -130,7 +150,7 @@ function render(){
   }
   let topo='';
   if(d.ja && !trocando){
-    app.innerHTML=`<h1>Sua reunião está marcada${nome?', '+nome:''}</h1>
+    app.innerHTML=`<div class="trilha"><div class="feito"><i></i>Questionário</div><div class="feito"><i></i>Agenda</div><div class="agora"><i></i>Reunião</div><div><i></i>Plano</div></div><h1>Sua reunião está marcada${nome?', '+nome:''}</h1>
     <div class="marcada"><b>${esc(fDia(d.ja.inicio))}, às ${esc(fHora(d.ja.inicio))}</b>
       ${d.ja.meet && /^https:\/\/meet\.google\.com\//.test(d.ja.meet)?`Link da reunião: <a href="${esc(d.ja.meet)}" target="_blank" rel="noopener">${esc(d.ja.meet.replace('https://',''))}</a>`:'O link da reunião está no convite que chegou no seu e-mail.'}</div>
     <p class="lead">O convite com o link do Google Meet está no seu e-mail. A reunião dura 1 hora e é gravada.</p>
@@ -142,9 +162,10 @@ function render(){
   if(!slots.length){ app.innerHTML=`<h1>${trocando?'Trocar o horário':'Escolha o horário'}</h1><p class="lead">Não há horários livres nos próximos dias.</p>${dezza('Para marcar,')}`; return; }
   const dias={}; slots.forEach(s=>{ (dias[fChave(s)]=dias[fChave(s)]||[]).push(s); });
   const chaves=Object.keys(dias).sort(); const vis=mostrarTudo?chaves:chaves.slice(0,6);
-  app.innerHTML=`<h1>${trocando?'Escolha o novo horário':'Escolha o dia e o horário'}${!trocando&&nome?', '+nome:''}</h1>
+  app.innerHTML=`<div class="trilha" aria-label="Etapas do Diagnóstico"><div class="feito"><i></i>Questionário</div><div class="agora"><i></i>Agenda</div><div><i></i>Reunião</div><div><i></i>Plano</div></div><h1>${trocando?'Escolha o novo horário':'Escolha o dia e o horário'}${!trocando&&nome?', '+nome:''}</h1>
   <p class="lead">A reunião é com o time da Dany, pelo Google Meet, e dura 1 hora. Horários de Brasília.</p>
-  ${vis.map(k=>`<div class="dia"><b>${esc(fDia(dias[k][0]))}</b><div class="horas">${dias[k].map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${escolhido===s}">${esc(fHora(s))}</button>`).join('')}</div></div>`).join('')}
+  ${vis.map(k=>{ const d0=new Date(dias[k][0]); const sem=d0.toLocaleDateString('pt-BR',{weekday:'short',timeZone:TZ}).replace('.',''); const num=d0.toLocaleDateString('pt-BR',{day:'numeric',timeZone:TZ}); const mes=d0.toLocaleDateString('pt-BR',{month:'short',timeZone:TZ}).replace('.','');
+    return `<div class="dia"><div class="dt"><small>${esc(sem)}</small><b>${esc(num)}</b><em>${esc(mes)}</em></div><div class="cx"><span>${esc(fDia(dias[k][0]))}</span><div class="horas">${dias[k].map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${escolhido===s}">${esc(fHora(s))}</button>`).join('')}</div></div></div>`; }).join('')}
   ${!mostrarTudo&&chaves.length>vis.length?`<button class="mais" type="button" id="mais">Ver mais datas</button>`:''}
   ${escolhido?`<div class="conf"><p>${esc(fDia(escolhido))}, às ${esc(fHora(escolhido))}</p><button class="btn" type="button" id="ok">${trocando?'Confirmar novo horário':'Confirmar horário'}</button></div>`:''}
   ${trocando?`<div class="acoes"><button class="btn2" type="button" id="volta">Manter o horário atual</button></div>`:''}${dezza('Nenhum horário serve?')}`;
@@ -157,7 +178,7 @@ async function marcar(){
   const ok=document.getElementById('ok'); ok.disabled=true; ok.textContent='Marcando…';
   let r; try{ r=await api({a:'marcar',inicio:escolhido}); }catch(e){ r={ok:false,erro:'rede'}; }
   if(r.ok){
-    app.innerHTML=`<h1>Reunião marcada${dados.nome?', '+esc(dados.nome):''}</h1>
+    app.innerHTML=`<div class="selo" aria-hidden="true">✓</div><div class="trilha"><div class="feito"><i></i>Questionário</div><div class="feito"><i></i>Agenda</div><div class="agora"><i></i>Reunião</div><div><i></i>Plano</div></div><h1>Reunião marcada${dados.nome?', '+esc(dados.nome):''}</h1>
     <div class="marcada"><b>${esc(fDia(r.inicio))}, às ${esc(fHora(r.inicio))}</b>
       ${r.meet && /^https:\/\/meet\.google\.com\//.test(r.meet)?`Link da reunião: <a href="${esc(r.meet)}" target="_blank" rel="noopener">${esc(r.meet.replace('https://',''))}</a>`:''}</div>
     <p class="lead">O convite com o link do Google Meet chega no e-mail da sua compra. A reunião dura 1 hora e é gravada. Em até 5 dias úteis depois dela, você recebe o seu Plano de Ação por escrito.</p>${dezza('Precisa trocar o horário?')}`;

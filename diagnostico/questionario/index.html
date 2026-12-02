@@ -129,11 +129,25 @@ textarea{min-height:110px;resize:vertical}
 .abrindo .topo,.abrindo .barra{display:none}
 .cta{position:sticky;bottom:0;background:linear-gradient(transparent,var(--branco) 30%);padding:26px 0 calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 @media (max-width:520px){.cta .btn{width:100%;text-align:center}.cta .salvo{width:100%;text-align:center;margin:0}}
+
+/* 02/12: campos de dados no padrão do cadastro da Black (caixa, máscara do WhatsApp, validação ao sair do campo) */
+.grupo .fld{margin:0 0 14px}
+.grupo .fld label{display:block;font-weight:700;font-size:14.5px;margin:0 0 6px}
+.grupo .fld input{width:100%;height:56px;padding:0 16px;font:inherit;font-size:17px;color:var(--tinta);background:var(--branco);border:1.5px solid rgba(10,10,10,.22);border-radius:8px;outline:none;transition:border-color .15s,box-shadow .15s}
+.grupo .fld input::placeholder{color:rgba(10,10,10,.38)}
+.grupo .fld input:focus{border-color:var(--laranja);box-shadow:0 0 0 3px rgba(254,119,67,.18)}
+.grupo .fld.ok input{border-color:#3b8a1e}
+.grupo .fld.inv input{border-color:var(--erro)}
+.grupo .fld .aj{font-size:13px;color:var(--tinta-72);margin:7px 0 0;display:flex;gap:6px;align-items:flex-start}
+.grupo .fld .aj b{color:var(--tinta)}
+.grupo .fld .ms{display:none;font-size:13px;font-weight:600;color:var(--erro);margin:6px 0 0}
+.grupo .fld.inv .ms{display:block}
 </style>
+<link rel="stylesheet" href="../marca.css?v=2">
 </head>
 <body>
 <main class="wrap">
-  <div class="topo"><div><small>Diagnóstico + Plano de Ação AO VIVO</small><b>Dany Sakugawa e time</b></div></div>
+  <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div class="barra" aria-hidden="true"><i id="barra"></i></div>
   <div id="app"><p class="lead">Carregando…</p></div>
 </main>
@@ -210,12 +224,29 @@ let tela=-1, indo=false;
 const LET='ABCDEFGHIJ';
 function campo(q,unico){
   const v=R[q.id], n='q_'+q.id;
-  if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel') return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(v)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':q.id==='whatsapp'?'tel':'off'}" ${q.tipo==='tel'?'inputmode="tel"':''} placeholder="${q.tipo==='email'?'seu@email.com':q.tipo==='tel'?'(11) 99999-9999':'Escreva aqui'}">`;
+  if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'){
+    const extra=q.tipo==='email'?'inputmode="email" autocapitalize="off" spellcheck="false" enterkeyhint="next"':q.tipo==='tel'?'inputmode="numeric" maxlength="16" enterkeyhint="next"':q.id==='nome'?'autocapitalize="words" enterkeyhint="next"':'enterkeyhint="next"';
+    const val=q.tipo==='tel'?mascaraTel(v):v;
+    return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(val)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':q.id==='whatsapp'?'tel':'off'}" ${extra} placeholder="${q.tipo==='email'?'seu@email.com':q.tipo==='tel'?'(11) 99999-9999':q.id==='nome'?'Seu nome completo':'Escreva aqui'}">`; }
   if(q.tipo==='longa') return `<textarea id="${n}" placeholder="Escreva o quanto quiser">${esc(v)}</textarea>`;
   if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
     return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`; }
   if(q.tipo==='nota') return `<div class="esc2" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc2-leg"><span>1 · nada</span><span>10 · totalmente</span></div>`;
   return '';
+}
+function mascaraTel(v){ let d=String(v||'').replace(/\D/g,''); if(d.length>11&&d.startsWith('55')) d=d.slice(2); d=d.slice(0,11); let o=d;
+  if(d.length>2) o='('+d.slice(0,2)+') '+d.slice(2); if(d.length>7) o='('+d.slice(0,2)+') '+d.slice(2,d.length-4)+'-'+d.slice(-4); return o; }
+const REGRA={ nome:v=>v.trim().length>=3, email:v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()), whatsapp:v=>{ const n=v.replace(/\D/g,'').length; return n===10||n===11; } };
+function ligaCampos(){
+  app.querySelectorAll('.grupo .fld').forEach(box=>{ const f=box.dataset.f, el=box.querySelector('input'); if(!el||!REGRA[f]) return;
+    const checa=()=>{ const ok=REGRA[f](el.value); box.classList.toggle('inv',!ok); box.classList.toggle('ok',ok); return ok; };
+    if(f==='whatsapp') el.addEventListener('input',()=>{ el.value=mascaraTel(el.value); if(box.classList.contains('inv')) checa(); });
+    else el.addEventListener('input',()=>{ if(box.classList.contains('inv')) checa(); });
+    el.addEventListener('blur',()=>{ if(el.value) checa(); });
+    if(el.value) box.classList.toggle('ok',REGRA[f](el.value));
+  });
+  const ins=[...app.querySelectorAll('.grupo .fld input')];
+  ins.forEach((el,i)=>el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); if(ins[i+1]) ins[i+1].focus(); else avancar(); } });
 }
 function lerTela(){
   if(tela<0||tela>=TELAS.length) return;
@@ -227,7 +258,7 @@ function validarTela(){
     if(q.tipo==='varias'&&!ok) msg='Marque pelo menos uma opção.';
     if(ok&&q.tipo==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ ok=false; msg='Escreva um e-mail válido.'; }
     if(ok&&q.tipo==='tel'&&v&&String(v).replace(/\D/g,'').length<10){ ok=false; msg='Escreva o WhatsApp com DDD.'; }
-    if(!ok){ const em=document.getElementById('erro'); if(em) em.textContent=msg; const t=app.querySelector('.tela'); if(t){ t.classList.remove('treme'); void t.offsetWidth; t.classList.add('treme'); } const el=document.getElementById('q_'+q.id); if(el) el.focus(); return false; }
+    if(!ok){ const bx=app.querySelector(`.fld[data-f="${q.id}"]`); if(bx){ bx.classList.add('inv'); bx.querySelector('input').focus(); return false; } const em=document.getElementById('erro'); if(em) em.textContent=msg; const t=app.querySelector('.tela'); if(t){ t.classList.remove('treme'); void t.offsetWidth; t.classList.add('treme'); } const el=document.getElementById('q_'+q.id); if(el) el.focus(); return false; }
   }
   return true;
 }
@@ -240,7 +271,7 @@ function render(dir){
   const unica=T.qs.length===1?T.qs[0]:null, auto=unica&&(unica.tipo==='uma'||unica.tipo==='nota');
   const corpo=unica
     ? `<h2 class="perg">${esc(unica.p)}${unica.ob?'':' <span class="ob">(opcional)</span>'}</h2>${unica.d?`<p class="d">${esc(unica.d)}</p>`:''}${campo(unica,true)}`
-    : `<h2 class="perg">Para começar, seus dados</h2><p class="d">Use o mesmo e-mail da compra.</p><div class="grupo">${T.qs.map(q=>`<div class="q"><label class="t" for="q_${q.id}">${esc(q.p)}</label>${campo(q)}</div>`).join('')}</div>`;
+    : `<h2 class="perg">Para começar, seus dados</h2><p class="d">São os mesmos da sua compra. É por eles que a gente encontra o seu Diagnóstico.</p><div class="grupo">${T.qs.map(q=>`<div class="fld" data-f="${q.id}"><label for="q_${q.id}">${q.id==='nome'?'Nome completo':q.id==='email'?'E-mail':'WhatsApp com DDD'}</label>${campo(q)}${q.id==='email'?'<p class="aj">⚠️ <span>Use <b>o mesmo e-mail da compra</b> do Diagnóstico.</span></p>':''}<p class="ms">${q.id==='nome'?'Escreva o seu nome completo.':q.id==='email'?'Confira o e-mail.':'Confira o número com DDD.'}</p></div>`).join('')}</div>`;
   app.innerHTML=`<div class="nav"><button type="button" id="voltar" ${tela===0?'hidden':''}>← Voltar</button><span class="cont">Parte ${T.ei+1} de ${ETAPAS.length}</span></div>
     <div class="tela${dir<0?' volta':''}"><div class="kick">${esc(e.titulo)}</div>
     ${T.lead?`<div class="lead-box">${esc(T.lead)}</div>`:''}${corpo}
@@ -253,6 +284,7 @@ function render(dir){
   const f=app.querySelector('.tela input,.tela textarea'); if(f&&matchMedia('(min-width:521px)').matches) setTimeout(()=>f.focus({preventScroll:true}),60);
   app.querySelectorAll('.tela input').forEach(el=>el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); avancar(); } });
   app.querySelectorAll('.tela input,.tela textarea').forEach(el=>el.oninput=()=>{ const em=document.getElementById('erro'); if(em) em.textContent=''; });
+  if(!unica) ligaCampos();
 }
 function escolher(b){
   const q=TODAS.find(z=>z.id===b.dataset.q); if(!q) return;
@@ -303,13 +335,15 @@ function intro(){
   document.getElementById('comecar').onclick=()=>{ const prim=TELAS.findIndex(T=>T.qs.some(q=>q.ob&&(Array.isArray(R[q.id])?!R[q.id].length:!String(R[q.id]||'').trim()))); ir(prim<0?TELAS.length-1:prim,1); };
 }
 function fim(){
-  barra.style.width='100%';
-  app.innerHTML=`<h1>Respostas enviadas${nome?', '+esc(nome):''}.</h1>
-  <div class="fim"><p>O time vai ler cada palavra antes do encontro.</p>
-   <div class="passo"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Os horários livres aparecem na próxima tela. O convite com o link da reunião chega no e-mail da sua compra.</p>
+  barra.style.width='100%'; document.body.classList.remove('abrindo');
+  app.innerHTML=`<div class="tela fim2"><div class="selo" aria-hidden="true">✓</div>
+  <h1 class="ok">Respostas enviadas${nome?', '+esc(nome):''}.</h1>
+  <p class="lead" style="margin-bottom:22px">O time vai ler cada palavra antes do encontro.</p>
+  <div class="trilha" aria-label="Etapas do Diagnóstico"><div class="feito"><i></i>Questionário</div><div class="agora"><i></i>Agenda</div><div><i></i>Reunião</div><div><i></i>Plano</div></div>
+  <div class="cartao"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Os horários livres aparecem na próxima tela. O convite com o link da reunião chega no e-mail da sua compra.</p>
    <a class="btn" id="irAgenda" href="${AGENDA}${token?'?t='+encodeURIComponent(token):''}">Escolher dia e horário</a>
-   <p style="margin-top:14px;font-size:14px">Nenhum horário serve? <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p></div>
-   <div class="passo"><b>Depois da reunião</b><p>A reunião dura 1h e é gravada. Em até 5 dias úteis você recebe o seu Plano de Ação por escrito.</p></div></div>`;
+   <p style="margin:14px 0 0;font-size:14px">Nenhum horário serve? <a href="${DEZZA}" target="_blank" rel="noopener">Fale com a Dezza</a>.</p></div>
+  <ul class="linha" style="margin-top:22px"><li>A reunião dura 1h, é com o time da Dany e é gravada</li><li>Em até 5 dias úteis depois dela, você recebe o seu Plano de Ação por escrito</li></ul></div>`;
   // sem link pessoal: a agenda reconhece a pessoa pelo e-mail que ela acabou de preencher (passa pelo navegador, não pela URL)
   try{ if(R.email) sessionStorage.setItem('diag_agenda_email', String(R.email).trim().toLowerCase()); }catch(e){}
 }

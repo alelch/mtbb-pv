@@ -40,11 +40,33 @@ textarea:focus{border-bottom-color:var(--tinta)}
 .fim h1{margin-top:10px}.fim p{color:var(--t72)}
 .aviso{font-size:13.5px;color:var(--t50);margin-top:10px}
 @media (max-width:440px){.escala{grid-template-columns:repeat(6,1fr)}.btn{width:100%}}
+
+/* 02/12: no padrão da abertura do questionário */
+h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-spacing:-.03em!important;line-height:1.14!important;text-transform:none!important}
+.intro{background:var(--creme);padding:16px 18px;margin:0 0 18px}.intro p:last-child{margin:0}
+.q{border:1px solid var(--t12);border-radius:12px;padding:18px 16px;margin:0 0 12px}
+.q .t{display:flex;gap:10px;align-items:flex-start}
+.q .t .n{flex:none;width:24px;height:24px;display:grid;place-items:center;background:var(--tinta);color:var(--branco);font-size:12px;font-weight:800;margin-top:1px}
+.escala{gap:5px}
+.escala button{border-radius:6px;border:1.5px solid transparent!important}
+.escala button[data-v="0"],.escala button[data-v="1"],.escala button[data-v="2"],.escala button[data-v="3"],.escala button[data-v="4"],.escala button[data-v="5"],.escala button[data-v="6"]{background:#fdeeee}
+.escala button[data-v="7"],.escala button[data-v="8"]{background:#fff4dc}
+.escala button[data-v="9"],.escala button[data-v="10"]{background:#e8f4e4}
+.escala button[aria-pressed=true]{background:var(--tinta)!important;color:var(--branco)}
+.ops button{display:flex;gap:12px;align-items:center;border-radius:8px;border:1.5px solid transparent!important}
+.ops button::before{content:"";flex:none;width:18px;height:18px;border-radius:50%;border:2px solid rgba(10,10,10,.35);background:var(--branco)}
+.ops button[aria-pressed=true]{background:var(--tinta);color:var(--branco);font-weight:600}
+.ops button[aria-pressed=true]::before{border-color:var(--laranja);background:var(--laranja);box-shadow:inset 0 0 0 3px var(--tinta)}
+.envia{position:sticky;bottom:0;background:linear-gradient(transparent,var(--branco) 35%);padding:20px 0 calc(12px + env(safe-area-inset-bottom))}
+.envia .btn{margin-top:0;width:100%}
+.erro{border-color:var(--erro)}
+.fim .selo{margin-top:4px}
 </style>
+<link rel="stylesheet" href="../marca.css?v=2">
 </head>
 <body>
 <main class="wrap">
-  <div class="topo"><div><small>Diagnóstico AO VIVO</small><b>Time da Dany Sakugawa</b></div></div>
+  <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div id="app"></div>
 </main>
 <script>
@@ -66,16 +88,16 @@ const QS=[
 const R={}; const app=document.getElementById('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(fn,body){const r=await fetch(SUPA+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
-function fim(nome){app.innerHTML=`<div class="fim"><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 5 dias úteis depois da reunião.</p></div>`;}
+function fim(nome){app.innerHTML=`<div class="fim"><div class="selo" aria-hidden="true">✓</div><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 5 dias úteis depois da reunião.</p></div>`;}
 function form(nome){
   app.innerHTML=`<h1>Como foi o seu Diagnóstico?</h1>
   <div class="intro"><p>${nome?esc(nome)+', você':'Você'} fez o Diagnóstico com a gente e agora eu queria ouvir você.</p><p>Leva uns 3 minutos pra responder, e eu peço uma coisa: seja sincero de verdade, principalmente se alguma coisa não funcionou. É assim que a gente melhora o que entrega.</p><p class="ass">Dany Sakugawa</p></div>
-  ${QS.map(q=>`<div class="q" id="b_${q.id}"><span class="t">${esc(q.p)}${q.ob?'':' <span class="opc">(opcional)</span>'}</span>${q.d?`<div class="d">${esc(q.d)}</div>`:''}
-    ${q.tipo==='nota'?`<div class="escala">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-q="${q.id}" data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="leg"><span>0</span><span>10</span></div>`
+  ${QS.map((q,qi)=>`<div class="q" id="b_${q.id}"><span class="t"><span class="n">${qi+1}</span><span>${esc(q.p)}${q.ob?'':' <span class="opc">(opcional)</span>'}</span></span>${q.d?`<div class="d">${esc(q.d)}</div>`:''}
+    ${q.tipo==='nota'?`<div class="escala">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button type="button" data-q="${q.id}" data-v="${n}" aria-pressed="false">${n}</button>`).join('')}</div><div class="leg"><span>0 · não recomendaria</span><span>10 · recomendaria muito</span></div>`
      :q.tipo==='texto'?`<textarea id="x_${q.id}"></textarea>`
      :`<div class="ops">${q.ops.map(o=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="false">${esc(o)}</button>`).join('')}</div>`}
     <div class="msg">Esta pergunta é obrigatória.</div></div>`).join('')}
-  <button class="btn" id="enviar" type="button">Enviar</button><div class="aviso" id="aviso"></div>`;
+  <div class="envia"><button class="btn" id="enviar" type="button">Enviar avaliação</button><div class="aviso" id="aviso"></div></div>`;
   app.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{R[b.dataset.q]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.getElementById('b_'+b.dataset.q).classList.remove('erro');});
   document.getElementById('enviar').onclick=async()=>{
     QS.filter(q=>q.tipo==='texto').forEach(q=>R[q.id]=document.getElementById('x_'+q.id).value.trim());
