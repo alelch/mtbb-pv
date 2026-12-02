@@ -105,6 +105,30 @@ textarea{min-height:110px;resize:vertical}
   .dica{display:none}
   .ok-linha .btn{width:100%;text-align:center}
 }
+
+/* 02/12: tela de abertura (inspirada no banner do formulário antigo) */
+.hero{background:#f3efe6;margin:0 -16px 26px;padding:30px 20px 26px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-40px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(254,119,67,.18),transparent 70%)}
+.hero .t1{display:block;font-size:clamp(34px,9vw,52px);font-weight:900;letter-spacing:-.05em;line-height:.92;color:#c8102e;text-transform:uppercase}
+.hero .t2{display:block;font-size:clamp(34px,9vw,52px);font-weight:900;letter-spacing:-.05em;line-height:.92;color:#2b2b2b;text-transform:uppercase}
+.hero .t2 em{font-style:normal;color:#9a9a9a}
+.hero .tag{display:inline-block;margin-top:14px;background:var(--tinta);color:var(--branco);font-size:12px;font-weight:800;letter-spacing:.1em;padding:6px 10px}
+.abre h1{font-size:clamp(24px,6vw,32px);text-transform:none;letter-spacing:-.03em;line-height:1.15;font-weight:800;margin:0 0 16px}
+.abre p{color:var(--tinta-72);margin:0 0 14px}
+.abre h3{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-50);margin:28px 0 12px}
+.comb{display:grid;gap:10px}
+.comb>div{background:var(--creme);padding:14px 16px;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.comb>div>span{width:30px;height:30px;display:grid;place-items:center;background:var(--laranja);font-weight:900;font-size:15px}
+.comb>div>div b{display:block;color:var(--tinta);margin-bottom:3px}
+.comb>div>div p{margin:0;font-size:14.5px}
+.linha{list-style:none;margin:0;padding:0;border-left:2px solid var(--tinta-12);margin-left:6px}
+.linha li{position:relative;padding:0 0 14px 20px;color:var(--tinta-72);font-size:15px}
+.linha li::before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--branco);border:2px solid var(--laranja)}
+.fecho{border-top:1px solid var(--tinta-12);margin-top:22px;padding-top:18px}
+.ass{font-weight:700;color:var(--tinta)!important}
+.abrindo .topo,.abrindo .barra{display:none}
+.cta{position:sticky;bottom:0;background:linear-gradient(transparent,var(--branco) 30%);padding:26px 0 calc(14px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+@media (max-width:520px){.cta .btn{width:100%;text-align:center}.cta .salvo{width:100%;text-align:center;margin:0}}
 </style>
 </head>
 <body>
@@ -210,6 +234,7 @@ function validarTela(){
 function render(dir){
   if(enviado) return fim();
   if(tela<0) return intro();
+  document.body.classList.remove('abrindo');
   const T=TELAS[tela], e=ETAPAS[T.ei], ultima=tela===TELAS.length-1;
   barra.style.width=Math.round(tela/TELAS.length*100)+'%';
   const unica=T.qs.length===1?T.qs[0]:null, auto=unica&&(unica.tipo==='uma'||unica.tipo==='nota');
@@ -257,22 +282,24 @@ document.addEventListener('keydown',ev=>{
   if(ev.key==='Enter'){ ev.preventDefault(); avancar(); }
 });
 function intro(){
-  barra.style.width='0%';
-  app.innerHTML=`<div class="tela"><h1>${nome?esc(nome)+', este':'Este'} é o primeiro passo pra agendar a sua reunião.</h1>
-  <div class="intro">
-   <p>Antes de qualquer coisa: obrigada pela confiança.</p>
-   <p>Você acabou de garantir uma hora de diagnóstico com o meu time, e eu quero que essa hora seja a mais bem aproveitada da sua jornada como autor até agora.</p>
-   <p>Pra isso, responda com atenção às perguntas abaixo. Elas são o que permite que o meu time chegue na reunião já com estratégias e caminhos possíveis pra sua realidade em vez de gastar os primeiros vinte minutos descobrindo coisas sobre você.</p>
-   <p><b>Três combinados antes de começar:</b></p>
-   <ol><li><b>Escreva o quanto quiser.</b> Não existe resposta longa demais aqui. Quanto mais detalhe você nos der, mais proveitosa vai ser a reunião. A qualidade das suas respostas será determinante para a qualidade do diagnóstico.</li>
-   <li><b>Seja honesto, inclusive nas partes desconfortáveis.</b> Tem perguntas aqui que vão te incomodar um pouco. Ótimo. É nelas que mora o diagnóstico. Ninguém vai te julgar: em mais de 700 autores, a gente já viu de tudo, e o que a gente mais vê é autor bom travado em coisa que tem solução.</li>
-   <li><b>Reserve uns 15 minutos.</b> Não responda no sinal do trânsito. Senta, pensa, escreve. Essa é a única parte do processo que depende só de você.</li></ol>
-   <p><b>O que acontece depois que você enviar suas respostas:</b></p>
-   <p>→ Você escolhe o melhor dia e horário na agenda do time<br>→ O time lê cada palavra antes do encontro<br>→ A reunião dura 1h e é gravada: você recebe o link pra rever quantas vezes quiser<br>→ Após a reunião, em até 5 dias úteis, você recebe o seu Plano de Ação por escrito, formalizando e detalhando tudo que foi conversado e definido com você</p>
-   <p>Escrever o livro foi o primeiro passo. Descobrir o que fazer com ele é o que separa quem publica de quem constrói carreira.</p>
-   <p>Vamos começar!<br>Um abraço,<br>Dany Sakugawa</p>
+  barra.style.width='0%'; document.body.classList.add('abrindo');
+  app.innerHTML=`<div class="tela abre">
+  <div class="hero"><span class="t1">Diagnóstico</span><span class="t1">do autor <em style="font-style:normal;color:#9a9a9a">+</em></span><span class="t2">Plano de ação</span><span class="tag">AO VIVO</span></div>
+  <h1>${nome?esc(nome)+', este':'Este'} é o primeiro passo pra agendar a sua reunião.</h1>
+  <p>Antes de qualquer coisa: obrigada pela confiança.</p>
+  <p>Você acabou de garantir uma hora de diagnóstico com o meu time, e eu quero que essa hora seja a mais bem aproveitada da sua jornada como autor até agora.</p>
+  <p>Pra isso, responda com atenção às perguntas abaixo. Elas são o que permite que o meu time chegue na reunião já com estratégias e caminhos possíveis pra sua realidade em vez de gastar os primeiros vinte minutos descobrindo coisas sobre você.</p>
+  <h3>Três combinados antes de começar</h3>
+  <div class="comb">
+   <div><span>1</span><div><b>Escreva o quanto quiser.</b><p>Não existe resposta longa demais aqui. Quanto mais detalhe você nos der, mais proveitosa vai ser a reunião. A qualidade das suas respostas será determinante para a qualidade do diagnóstico.</p></div></div>
+   <div><span>2</span><div><b>Seja honesto, inclusive nas partes desconfortáveis.</b><p>Tem perguntas aqui que vão te incomodar um pouco. Ótimo. É nelas que mora o diagnóstico. Ninguém vai te julgar: em mais de 700 autores, a gente já viu de tudo, e o que a gente mais vê é autor bom travado em coisa que tem solução.</p></div></div>
+   <div><span>3</span><div><b>Reserve uns 15 minutos.</b><p>Não responda no sinal do trânsito. Senta, pensa, escreve. Essa é a única parte do processo que depende só de você.</p></div></div>
   </div>
-  <div class="acoes"><button class="btn" id="comecar" type="button">${Object.keys(R).length?'Continuar de onde parei':'Começar'}</button><span class="salvo">As respostas ficam salvas a cada pergunta.</span></div></div>`;
+  <h3>O que acontece depois que você enviar suas respostas</h3>
+  <ul class="linha"><li>Você escolhe o melhor dia e horário na agenda do time</li><li>O time lê cada palavra antes do encontro</li><li>A reunião dura 1h e é gravada: você recebe o link pra rever quantas vezes quiser</li><li>Após a reunião, em até 5 dias úteis, você recebe o seu Plano de Ação por escrito, formalizando e detalhando tudo que foi conversado e definido com você</li></ul>
+  <div class="fecho"><p>Escrever o livro foi o primeiro passo. Descobrir o que fazer com ele é o que separa quem publica de quem constrói carreira.</p>
+  <p>Vamos começar!<br>Um abraço,</p><p class="ass">Dany Sakugawa</p></div>
+  <div class="cta"><button class="btn" id="comecar" type="button">${Object.keys(R).length?'Continuar de onde parei':'Começar'}</button><span class="salvo">As respostas ficam salvas a cada pergunta.</span></div></div>`;
   document.getElementById('comecar').onclick=()=>{ const prim=TELAS.findIndex(T=>T.qs.some(q=>q.ob&&(Array.isArray(R[q.id])?!R[q.id].length:!String(R[q.id]||'').trim()))); ir(prim<0?TELAS.length-1:prim,1); };
 }
 function fim(){
