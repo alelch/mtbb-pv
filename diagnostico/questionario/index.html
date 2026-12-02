@@ -141,6 +141,10 @@ textarea{min-height:110px;resize:vertical}
 .grupo .fld .zapbox input{padding-left:108px}
 .zapbox .pais:focus-visible+input{box-shadow:0 0 0 3px rgba(254,119,67,.3)}
 
+/* descrição curta embaixo da opção */
+.opz button:has(.od){align-items:flex-start}.opz button:has(.od)>span:last-child{font-weight:600}.opz button .od{font-weight:400}
+.opz button .od{display:block;font-size:13.5px;line-height:1.4;color:var(--tinta-72);margin-top:3px}
+.opz button[aria-pressed=true] .od{color:rgba(255,255,255,.78)}
 /* 02/12: país mais leve ("ficou grosseiro") */
 .zapbox .ddi{gap:7px;font-size:15px;font-weight:500;color:rgba(10,10,10,.62);height:26px;padding-right:12px;border-right:1px solid rgba(10,10,10,.14)}
 .zapbox .ddi b{font-weight:500}
@@ -185,7 +189,7 @@ const ETAPAS=[
   {id:'email',p:'E-mail',d:'(forneça o mesmo e-mail utilizado na compra)',tipo:'email',ob:1},
   {id:'whatsapp',p:'WhatsApp com DDD',tipo:'tel',ob:1},
   {id:'titulo',p:'Qual o título do seu livro?',d:'(se ainda for provisório, tudo bem, escreva o provisório)',tipo:'curta',ob:1},
-  {id:'genero',p:'Seu livro é de ficção ou não-ficção?',tipo:'uma',ob:1,ops:['Ficção','Não ficção','Ainda não sei']},
+  {id:'genero',p:'Seu livro é de ficção ou não-ficção?',tipo:'uma',ob:1,ops:['Ficção','Não ficção','Ainda não sei'],opsD:['Histórias inventadas: romance, conto, fantasia, poesia, livro infantil.','Baseado em fatos, experiência ou conhecimento: autoajuda, biografia, memórias, negócios, espiritualidade, livro técnico.','Tem um pouco dos dois ou você está em dúvida.']},
   {id:'subgenero',p:'Qual o subgênero?',d:'Por exemplo: Romance histórico, ficção científica, poesia, livro infantil, etc.',tipo:'longa',ob:1},
   {id:'estagio',p:'Em qual ponto o seu livro está hoje?',tipo:'uma',ob:1,ops:['Ainda estou escrevendo','Manuscrito terminado, sem nenhuma revisão','Passou por leitura beta ou leitura crítica','Passou por pelo menos uma revisão profissional','Está em diagramação / produção de capa','Está prestes a ser publicado','Publicado há menos de 6 meses','Publicado há mais de 6 meses']},
   {id:'anteriores',p:'Você tem publicações anteriores?',tipo:'uma',ob:1,ops:['Sim','Não, este é o meu primeiro livro']},
@@ -249,7 +253,7 @@ function campo(q,unico){
     return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(v)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':'off'}" ${extra} placeholder="${q.tipo==='email'?'seu@email.com':q.id==='nome'?'Seu nome completo':'Escreva aqui'}">`; }
   if(q.tipo==='longa') return `<textarea id="${n}" placeholder="Escreva o quanto quiser">${esc(v)}</textarea>`;
   if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
-    return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}</span></button>`).join('')}</div>`; }
+    return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}${q.opsD&&q.opsD[i]?`<small class="od">${esc(q.opsD[i])}</small>`:''}</span></button>`).join('')}</div>`; }
   if(q.tipo==='nota') return `<div class="esc2" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc2-leg"><span>1 · nada</span><span>10 · totalmente</span></div>`;
   return '';
 }
