@@ -216,8 +216,8 @@ function render(dir){
   const corpo=unica
     ? `<h2 class="perg">${esc(unica.p)}${unica.ob?'':' <span class="ob">(opcional)</span>'}</h2>${unica.d?`<p class="d">${esc(unica.d)}</p>`:''}${campo(unica,true)}`
     : `<h2 class="perg">Para começar, seus dados</h2><p class="d">Use o mesmo e-mail da compra.</p><div class="grupo">${T.qs.map(q=>`<div class="q"><label class="t" for="q_${q.id}">${esc(q.p)}</label>${campo(q)}</div>`).join('')}</div>`;
-  app.innerHTML=`<div class="nav"><button type="button" id="voltar" ${tela===0?'hidden':''}>← Voltar</button><span class="cont">${tela+1} de ${TELAS.length}</span></div>
-    <div class="tela${dir<0?' volta':''}"><div class="kick">Parte ${T.ei+1} de ${ETAPAS.length} · ${esc(e.titulo)}</div>
+  app.innerHTML=`<div class="nav"><button type="button" id="voltar" ${tela===0?'hidden':''}>← Voltar</button><span class="cont">Parte ${T.ei+1} de ${ETAPAS.length}</span></div>
+    <div class="tela${dir<0?' volta':''}"><div class="kick">${esc(e.titulo)}</div>
     ${T.lead?`<div class="lead-box">${esc(T.lead)}</div>`:''}${corpo}
     <div class="erro-msg" id="erro" role="alert"></div>
     <div class="ok-linha"${auto&&!ultima?' style="display:none"':''}><button class="btn" id="seguir" type="button">${ultima?'Enviar respostas':'OK'}</button>
