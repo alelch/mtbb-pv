@@ -159,6 +159,9 @@ textarea{min-height:110px;resize:vertical}
 .trilhaL button.aqui .tx{font-weight:700}
 .trilhaL button.aqui .tx em{display:block;animation:entra .3s}
 @media (prefers-reduced-motion:reduce){.trilhaL .no{transition:none}}
+/* nota: pedido explícito */
+.pede{font-size:15px;font-weight:700;color:var(--tinta-72);margin:0 0 6px}
+.esc2-leg b{color:var(--tinta)}
 /* 02/12: país mais leve ("ficou grosseiro") */
 .zapbox .ddi{gap:7px;font-size:15px;font-weight:500;color:rgba(10,10,10,.62);height:26px;padding-right:12px;border-right:1px solid rgba(10,10,10,.14)}
 .zapbox .ddi b{font-weight:500}
@@ -270,7 +273,7 @@ function campo(q,unico){
     return `<div class="trilhaL" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" data-i="${i}" aria-pressed="${i===si}" class="${si>=0&&i<si?'feito':''}${i===si?' aqui':''}"><span class="no">${i+1}</span><span class="tx">${esc(o)}<em>Você está aqui</em></span></button>`).join('')}</div>`; }
   if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
     return `<div class="opz ${q.tipo}" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" aria-pressed="${sel.includes(o)}"><span class="k">${LET[i]}</span><span>${esc(o)}${q.opsD&&q.opsD[i]?`<small class="od">${esc(q.opsD[i])}</small>`:''}</span></button>`).join('')}</div>`; }
-  if(q.tipo==='nota') return `<div class="esc2" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc2-leg"><span>1 · nada</span><span>10 · totalmente</span></div>`;
+  if(q.tipo==='nota') return `<div class="esc2" role="group" aria-label="${esc(q.p)}">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-q="${q.id}" data-v="${k}" aria-pressed="${String(v)===String(k)}">${k}</button>`).join('')}</div><div class="esc2-leg"><span><b>1</b> = muito fraco</span><span><b>10</b> = excelente</span></div>`;
   return '';
 }
 const ZAPBOX=`<span class="zapbox"><span class="ddi" aria-hidden="true"><i class="ddi-f"><svg viewBox="0 0 20 14" width="20" height="14"><rect width="20" height="14" rx="2" fill="#229e45"/><path d="M10 1.6 18.2 7 10 12.4 1.8 7z" fill="#f8e509"/><circle cx="10" cy="7" r="3.1" fill="#2b49a3"/></svg></i><b>+55</b><svg class="ddi-v" viewBox="0 0 10 6" width="9" height="6"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><select class="pais" name="pais" aria-label="País do WhatsApp"><option value="55" data-p="BR" selected>🇧🇷 Brasil (+55)</option><option value="351" data-p="PT">🇵🇹 Portugal (+351)</option><option value="1" data-p="US">🇺🇸 Estados Unidos (+1)</option><option value="81" data-p="JP">🇯🇵 Japão (+81)</option><option value="44" data-p="GB">🇬🇧 Reino Unido (+44)</option><option value="353" data-p="IE">🇮🇪 Irlanda (+353)</option><option value="34" data-p="ES">🇪🇸 Espanha (+34)</option><option value="39" data-p="IT">🇮🇹 Itália (+39)</option><option value="33" data-p="FR">🇫🇷 França (+33)</option><option value="49" data-p="DE">🇩🇪 Alemanha (+49)</option><option value="41" data-p="CH">🇨🇭 Suíça (+41)</option><option value="31" data-p="NL">🇳🇱 Holanda (+31)</option><option value="32" data-p="BE">🇧🇪 Bélgica (+32)</option><option value="1" data-p="CA">🇨🇦 Canadá (+1)</option><option value="61" data-p="AU">🇦🇺 Austrália (+61)</option><option value="54" data-p="AR">🇦🇷 Argentina (+54)</option><option value="595" data-p="PY">🇵🇾 Paraguai (+595)</option><option value="598" data-p="UY">🇺🇾 Uruguai (+598)</option><option value="56" data-p="CL">🇨🇱 Chile (+56)</option><option value="52" data-p="MX">🇲🇽 México (+52)</option><option value="244" data-p="AO">🇦🇴 Angola (+244)</option><option value="258" data-p="MZ">🇲🇿 Moçambique (+258)</option><option value="238" data-p="CV">🇨🇻 Cabo Verde (+238)</option></select>`;
@@ -320,7 +323,7 @@ function render(dir){
   barra.style.width=Math.round(tela/TELAS.length*100)+'%';
   const unica=T.qs.length===1?T.qs[0]:null, auto=unica&&(unica.tipo==='uma'||unica.tipo==='nota');
   const corpo=unica
-    ? `<h2 class="perg">${esc(unica.p)}${unica.ob?'':' <span class="ob">(opcional)</span>'}</h2>${unica.d?`<p class="d">${esc(unica.d)}</p>`:''}${campo(unica,true)}`
+    ? `${unica.tipo==='nota'?'<p class="pede">Que nota de 1 a 10 você dá para:</p>':''}<h2 class="perg">${esc(unica.p)}${unica.ob?'':' <span class="ob">(opcional)</span>'}</h2>${unica.d?`<p class="d">${esc(unica.d)}</p>`:''}${campo(unica,true)}`
     : `<h2 class="perg">Para começar, seus dados</h2><p class="d">São os mesmos da sua compra. É por eles que a gente encontra o seu Diagnóstico.</p><div class="grupo">${T.qs.map(q=>`<div class="fld" data-f="${q.id}"><label for="q_${q.id}">${q.id==='nome'?'Nome completo':q.id==='email'?'E-mail':'WhatsApp com DDD'}</label>${campo(q)}${q.id==='email'?'<p class="aj">⚠️ <span>Use <b>o mesmo e-mail da compra</b> do Diagnóstico.</span></p>':''}<p class="ms">${q.id==='nome'?'Escreva o seu nome completo.':q.id==='email'?'Confira o e-mail.':'Confira o número com DDD.'}</p></div>`).join('')}</div>`;
   app.innerHTML=`<div class="nav"><button type="button" id="voltar" ${tela===0?'hidden':''}>← Voltar</button><span class="cont">Parte ${T.ei+1} de ${ETAPAS.length}</span></div>
     <div class="tela${dir<0?' volta':''}"><div class="kick">${esc(e.titulo)}</div>
