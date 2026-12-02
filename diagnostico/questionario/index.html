@@ -162,6 +162,16 @@ textarea{min-height:110px;resize:vertical}
 /* nota: pedido explícito */
 .pede{font-size:15px;font-weight:700;color:var(--tinta-72);margin:0 0 6px}
 .esc2-leg b{color:var(--tinta)}
+/* redes sociais listadas */
+.redes{display:grid;gap:8px}
+.rd{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:10px;background:var(--creme);padding:6px 6px 6px 14px;border-radius:8px}
+.rn{font-weight:700;font-size:14.5px}
+.ri{display:flex;align-items:center;background:var(--branco);border:1.5px solid rgba(10,10,10,.16);border-radius:7px;padding:0 12px;transition:border-color .15s,box-shadow .15s}
+.ri:focus-within{border-color:var(--laranja);box-shadow:0 0 0 3px rgba(254,119,67,.18)}
+.ri em{font-style:normal;color:rgba(10,10,10,.45);font-weight:600;margin-right:2px}
+.tela .ri input{border:0!important;background:transparent!important;padding:12px 0!important;font-size:16px!important;width:100%;outline:none;font:inherit}
+.versao{margin:40px 0 0;font-size:11px;color:rgba(10,10,10,.3);text-align:center}
+@media (max-width:420px){.rd{grid-template-columns:1fr;gap:6px;padding:10px 10px 10px 12px}}
 /* 02/12: país mais leve ("ficou grosseiro") */
 .zapbox .ddi{gap:7px;font-size:15px;font-weight:500;color:rgba(10,10,10,.62);height:26px;padding-right:12px;border-right:1px solid rgba(10,10,10,.14)}
 .zapbox .ddi b{font-weight:500}
@@ -189,6 +199,7 @@ textarea{min-height:110px;resize:vertical}
   <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div class="barra" aria-hidden="true"><i id="barra"></i></div>
   <div id="app"><p class="lead">Carregando…</p></div>
+  <p class="versao">versão 02/12 · 19h</p>
 </main>
 <script>
 (function(){
@@ -214,7 +225,7 @@ const ETAPAS=[
  ]},
  {titulo:'Sobre você',lead:'',qs:[
   {id:'ocupacao',p:'Qual é a sua ocupação principal?',d:'Isso ajuda a gente a traçar estratégias específicas para o seu perfil.',tipo:'longa',ob:1},
-  {id:'rede',p:'Qual sua principal rede social?',d:'Deixe o link para conseguirmos visualizar',tipo:'longa',ob:1},
+  {id:'rede',p:'Qual sua principal rede social?',d:'Preencha o seu perfil nas redes que você usa. Pode ser só uma.',tipo:'redes',ob:1},
   {id:'desafio',p:'Qual é o maior desafio que você enfrenta hoje com o seu livro?',tipo:'longa',ob:1},
   {id:'comunicacao',p:'Assinale as formas de comunicação que você se sente confortável para se expressar e tem experiência:',d:'Aqui queremos entender seus pontos fortes hoje, marque quantas quiser.',tipo:'varias',ob:1,ops:['Textos curtos (legendas de posts, imagens com frases, etc.)','Textos longos (e-mails, newsletters, textos de blogs, etc.)','Vídeo (seja com roteiro, com bullet points ou improvisando)','Conversar presencialmente (abordar alguém em um evento, papear, etc.)','Falar em público (em palcos ou palestras, lidar grupos de pessoas)']},
   {id:'ja_tentou',p:'O que você já tentou e não funcionou?',d:'Essa resposta economiza 15 minutos da nossa call. A gente não vai te sugerir o que você já cansou de tentar.',tipo:'longa',ob:1},
@@ -269,6 +280,8 @@ function campo(q,unico){
       return box+`<input type="tel" id="${n}" value="${esc(z.ddi==='55'?mascaraTel(z.num):z.num)}" autocomplete="tel-national" inputmode="numeric" maxlength="22" enterkeyhint="next" placeholder="${z.ddi==='55'?'DDD + WhatsApp':'Número do WhatsApp'}" aria-label="WhatsApp com DDD"></span>`; }
     return `<input type="${q.tipo==='curta'?'text':q.tipo}" id="${n}" value="${esc(v)}" autocomplete="${q.id==='nome'?'name':q.id==='email'?'email':'off'}" ${extra} placeholder="${q.tipo==='email'?'seu@email.com':q.id==='nome'?'Seu nome completo':'Escreva aqui'}">`; }
   if(q.tipo==='longa') return `<textarea id="${n}" placeholder="Escreva o quanto quiser">${esc(v)}</textarea>`;
+  if(q.tipo==='redes'){ const at=redesLe(v);   // 02/12: redes listadas, a pessoa só preenche o perfil ("poderia ter as redes mesmo")
+    return `<div class="redes">${REDES.map((r,i)=>`<label class="rd"><span class="rn">${r.n}</span><span class="ri">${r.pre?`<em>${r.pre}</em>`:''}<input type="text" id="${n}_${i}" data-r="${r.n}" value="${esc(at[r.n]||'')}" placeholder="${r.ph}" autocapitalize="off" spellcheck="false" enterkeyhint="next"></span></label>`).join('')}</div>`; }
   if(q.vis==='trilha'){ const si=q.ops.indexOf(v);   // 02/12: o caminho do livro como trilha ("podia ser mais divertido")
     return `<div class="trilhaL" role="group">${q.ops.map((o,i)=>`<button type="button" data-q="${q.id}" data-v="${esc(o)}" data-i="${i}" aria-pressed="${i===si}" class="${si>=0&&i<si?'feito':''}${i===si?' aqui':''}"><span class="no">${i+1}</span><span class="tx">${esc(o)}<em>Você está aqui</em></span></button>`).join('')}</div>`; }
   if(q.tipo==='uma'||q.tipo==='varias'){ const sel=Array.isArray(v)?v:(v?[v]:[]);
@@ -301,14 +314,18 @@ function ligaCampos(){
   const ins=[...app.querySelectorAll('.grupo .fld input')];
   ins.forEach((el,i)=>el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); if(ins[i+1]) ins[i+1].focus(); else avancar(); } });
 }
+const REDES=[{n:'Instagram',pre:'@',ph:'seuperfil'},{n:'TikTok',pre:'@',ph:'seuperfil'},{n:'YouTube',pre:'@',ph:'seucanal'},{n:'LinkedIn',pre:'',ph:'link ou nome do perfil'},{n:'Facebook',pre:'',ph:'link ou nome do perfil'},{n:'Site ou blog',pre:'',ph:'seusite.com.br'},{n:'Outra',pre:'',ph:'qual rede e o seu perfil'}];
+function redesLe(v){ const o={}; String(v||'').split(' · ').forEach(p=>{ const k=p.indexOf(': '); if(k>0){ const r=p.slice(0,k), rr=REDES.find(z=>z.n===r); let x=p.slice(k+2); if(rr&&rr.pre&&x.startsWith(rr.pre)) x=x.slice(rr.pre.length); o[r]=x; } else if(p.trim()) o['Outra']=p.trim(); }); return o; }
 function lerTela(){
   if(tela<0||tela>=TELAS.length) return;
-  for(const q of TELAS[tela].qs){ if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'||q.tipo==='longa'){ const el=document.getElementById('q_'+q.id); if(!el) continue; if(q.tipo==='tel'){ const ps=app.querySelector('.zapbox .pais'); R[q.id]=el.value.trim()?zapFinal(el.value,ps?ps.value:'55'):''; } else R[q.id]=el.value.trim(); } }
+  for(const q of TELAS[tela].qs){ if(q.tipo==='redes'){ const ps=[...app.querySelectorAll('.redes input')].map(el=>[el.dataset.r,el.value.trim()]).filter(x=>x[1]); R[q.id]=ps.map(([r,x])=>{ const rr=REDES.find(z=>z.n===r); return r+': '+(rr&&rr.pre&&!x.startsWith('@')&&!x.includes('/')?rr.pre+x:x); }).join(' · '); continue; }
+    if(q.tipo==='curta'||q.tipo==='email'||q.tipo==='tel'||q.tipo==='longa'){ const el=document.getElementById('q_'+q.id); if(!el) continue; if(q.tipo==='tel'){ const ps=app.querySelector('.zapbox .pais'); R[q.id]=el.value.trim()?zapFinal(el.value,ps?ps.value:'55'):''; } else R[q.id]=el.value.trim(); } }
 }
 function validarTela(){
   for(const q of TELAS[tela].qs){ const v=R[q.id]; let ok=!q.ob||(Array.isArray(v)?v.length>0:String(v||'').trim()!=='');
     let msg='Responda para continuar.';
     if(q.tipo==='varias'&&!ok) msg='Marque pelo menos uma opção.';
+    if(q.tipo==='redes'&&!ok) msg='Preencha pelo menos uma rede.';
     if(ok&&q.tipo==='email'&&v&&!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){ ok=false; msg='Escreva um e-mail válido.'; }
     if(ok&&q.tipo==='tel'&&v&&!zapOk(String(v))){ ok=false; msg='Confira o número com DDD.'; }
     if(!ok){ const bx=app.querySelector(`.fld[data-f="${q.id}"]`); if(bx){ bx.classList.add('inv'); bx.querySelector('input').focus(); return false; } const em=document.getElementById('erro'); if(em) em.textContent=msg; const t=app.querySelector('.tela'); if(t){ t.classList.remove('treme'); void t.offsetWidth; t.classList.add('treme'); } const el=document.getElementById('q_'+q.id); if(el) el.focus(); return false; }
@@ -338,6 +355,7 @@ function render(dir){
   app.querySelectorAll('.tela input').forEach(el=>el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); avancar(); } });
   app.querySelectorAll('.tela input,.tela textarea').forEach(el=>el.oninput=()=>{ const em=document.getElementById('erro'); if(em) em.textContent=''; });
   if(!unica) ligaCampos();
+  const rins=[...app.querySelectorAll('.redes input')]; rins.forEach((el,i)=>el.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); if(rins[i+1]) rins[i+1].focus(); else avancar(); } });
 }
 function escolher(b){
   const q=TODAS.find(z=>z.id===b.dataset.q); if(!q) return;
