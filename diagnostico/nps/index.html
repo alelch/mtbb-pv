@@ -62,7 +62,7 @@ h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-s
 .erro{border-color:var(--erro)}
 .fim .selo{margin-top:4px}
 </style>
-<link rel="stylesheet" href="../marca.css?v=2">
+<link rel="stylesheet" href="../marca.css?v=3">
 </head>
 <body>
 <main class="wrap">
@@ -88,7 +88,7 @@ const QS=[
 const R={}; const app=document.getElementById('app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(fn,body){const r=await fetch(SUPA+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
-function fim(nome){app.innerHTML=`<div class="fim"><div class="selo" aria-hidden="true">✓</div><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 5 dias úteis depois da reunião.</p></div>`;}
+function fim(nome){app.innerHTML=`<div class="fim"><div class="selo" aria-hidden="true">✓</div><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 7 dias depois da reunião.</p></div>`;}
 function form(nome){
   app.innerHTML=`<h1>Como foi o seu Diagnóstico?</h1>
   <div class="intro"><p>${nome?esc(nome)+', você':'Você'} fez o Diagnóstico com a gente e agora eu queria ouvir você.</p><p>Leva uns 3 minutos pra responder, e eu peço uma coisa: seja sincero de verdade, principalmente se alguma coisa não funcionou. É assim que a gente melhora o que entrega.</p><p class="ass">Dany Sakugawa</p></div>

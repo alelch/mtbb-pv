@@ -159,7 +159,7 @@ async function carregar(){
 }
 function render(){
   const d=dados, nome=d.nome?esc(d.nome):'';
-  if(d.feita){ app.innerHTML=`<h1>A sua reunião já aconteceu${nome?', '+nome:''}</h1><p class="lead">O seu Plano de Ação por escrito chega em até 5 dias úteis depois da reunião.</p>${dezza('Alguma dúvida?')}`; return; }
+  if(d.feita){ app.innerHTML=`<h1>A sua reunião já aconteceu${nome?', '+nome:''}</h1><p class="lead">O seu Plano de Ação por escrito chega em até 7 dias depois da reunião.</p>${dezza('Alguma dúvida?')}`; return; }
   if(!d.respondeu && !manual){
     app.innerHTML=`<h1>Antes, o questionário${nome?', '+nome:''}</h1><p class="lead">A agenda abre depois que você responde o questionário. É com as suas respostas que o time prepara a reunião.</p>
     <div class="acoes"><a class="btn" href="${QUEST}${token?'?t='+encodeURIComponent(token):''}">Responder o questionário</a></div>${dezza()}`; return;
@@ -199,7 +199,7 @@ function obrigado(nome, inicio, meet, voltou){
       <li><b>No seu e-mail</b> (o da compra): o convite com o link do Google Meet.</li>
       <li><b>No seu WhatsApp</b>: a confirmação e um lembrete na véspera.</li>
       <li><b>No dia</b>: é só entrar pelo link, no horário. A reunião dura 1 hora e é gravada.</li>
-      <li><b>Depois</b>: em até 5 dias úteis, você recebe o seu Plano de Ação por escrito.</li>
+      <li><b>Depois</b>: em até 7 dias, você recebe o seu Plano de Ação por escrito.</li>
     </ul>
     ${voltou?'<div class="acoes"><button class="btn2" type="button" id="trocar">Preciso trocar o horário</button></div>':''}
     ${dezza(voltou?'Alguma dúvida?':'Precisa trocar o horário?')}</div>`;
