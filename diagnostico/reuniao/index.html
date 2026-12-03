@@ -78,11 +78,12 @@ function blocoGravacao(j){
       <ul class="linha"><li>A reunião é gravada.</li><li>A gravação aparece nesta página e fica disponível por <b>30 dias</b>. Depois disso ela é apagada, então baixe para guardar.</li><li>Em até 7 dias, você recebe o seu Plano de Ação por escrito.</li></ul></div>`;
     return `<div class="bloco"><span class="kick">Gravação</span><h2>A gravação chega aqui em breve.</h2><p>Assim que ficar pronta, você recebe um e-mail. Ela fica disponível nesta página por <b>30 dias</b> para você assistir e baixar. Depois disso é apagada.</p></div>`;
   }
-  const falta=Math.max(1,Math.ceil((new Date(j.expira_em)-new Date())/86400000)), urg=falta<=7;
+  // 03/12: os 30 dias contam da entrega do plano; antes disso não há data (mostra só "30 dias")
+  const falta=j.expira_em?Math.max(1,Math.ceil((new Date(j.expira_em)-new Date())/86400000)):30, urg=!!j.expira_em&&falta<=7;
   return `<div class="bloco"><span class="kick">Gravação da reunião</span><h2>Assista e baixe a sua reunião.</h2>
     <div class="video"><iframe src="https://drive.google.com/file/d/${encodeURIComponent(j.gravacao)}/preview" allow="autoplay; fullscreen" allowfullscreen loading="lazy" title="Gravação da reunião"></iframe></div>
     <div class="prazo${urg?' urg':''}"><div class="dias"><b>${falta}</b><small>${falta===1?'DIA':'DIAS'}</small></div><div>
-      <p><b>Disponível até ${dia(j.expira_em)}.</b> Depois disso a gravação é apagada e não dá para recuperar.</p>
+      <p><b>${j.expira_em?'Disponível até '+dia(j.expira_em)+'.':'Disponível por 30 dias.'}</b> Depois disso a gravação é apagada e não dá para recuperar.</p>
       <p>Baixe agora e guarde no seu computador ou no seu Drive.</p></div></div>
     <button class="btn" id="baixar" type="button">${ICO_BAIXAR} Baixar a minha gravação</button>
     ${j.baixou?'<div class="ok">✓ Você já baixou. Pode baixar de novo se precisar.</div>':''}
