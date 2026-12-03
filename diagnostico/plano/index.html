@@ -95,7 +95,7 @@ function converter(texto) {
   const data = t.match(/REUNIÃO REALIZADA EM ([\d/]+)/);
   const L = t.split('\n').map(l => l.trim()).filter(l => l && !RODAPE.test(l));
   const plano = { reuniao: data ? data[1] : null, secoes: {}, fases: [], extras: [] };
-  const paragrafos = linhas => { const out = []; linhas.forEach(l => { const novo = /^(\d+[.)]\s|→|•|-\s|Gargalo \d|Fase \d)/.test(l);
+  const paragrafos = linhas => { const out = []; linhas.forEach(l => { const novo = /^(\d+[.)]\s|→|•|\*\s|-\s|Gargalo \d|Fase \d)/.test(l);
     if (out.length && !novo && !/[.:!?”"]$/.test(out[out.length - 1])) out[out.length - 1] += ' ' + l; else out.push(l); }); return out.map(x => x.trim()).filter(Boolean); };
   let atual = null, atualTit = null, buf = [], fase = null, tarefa = null;
   const fecha = () => {
@@ -144,6 +144,8 @@ function paras(lista, opt) {
     if (fm) return `<div class="funil">${fm[1].split('→').map(x => `<div>${esc(cap(x.trim()))}</div>`).join('')}</div>${fm[2] ? `<p>${esc(fm[2])}</p>` : ''}`;
     const g = p.match(/^(Gargalo \d+ — [^)]*\))\s*(.*)$/) || p.match(/^(Gargalo \d+ — [^.]+\.)\s*(.*)$/);
     if (g && g[1].length < 90) return `<p class="gargalo">${esc(g[1])}</p>${g[2] ? `<p>${esc(g[2])}</p>` : ''}`;
+    const bl = p.match(/^[*•]\s+(.*)$/);   // 03/12: marcador do Doc vem como "* " no export
+    if (bl) return `<div class="passo"><b>•</b><span>${esc(bl[1])}</span></div>`;
     const n = p.match(/^(\d+)[.)]\s+(.*)$/);
     if (n) return `<div class="passo"><b>${n[1]}.</b><span>${esc(n[2])}</span></div>`;
     return `<p>${esc(p)}</p>`;
