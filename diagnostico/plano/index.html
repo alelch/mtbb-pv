@@ -48,6 +48,32 @@ h1{font-size:clamp(26px,6.5vw,34px);font-weight:800;letter-spacing:-.03em;line-h
 .prazo p{margin:0;color:var(--tinta);font-size:14.5px;line-height:1.45}
 .demo{background:var(--tinta);color:var(--branco);font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;text-align:center;padding:6px 10px}
 @media (max-width:440px){.btn{font-size:14px;padding:16px 14px;letter-spacing:0}}
+/* ordem do Alexandre: conexão (Lu) → entrega (plano + gravação juntos) → convite */
+.sec3{margin:30px 0 0}
+.sec3>.tt{display:block;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--t50);margin:0 0 12px}
+.lu{background:var(--creme);border-radius:14px;padding:20px 18px}
+.lu p{margin:0 0 12px;font-size:16.5px;line-height:1.6;color:var(--tinta);white-space:pre-line}
+.lu .assin{font-size:13.5px;font-weight:700;color:var(--t50);margin:0}
+.lu .comeco2{border-top:1px solid rgba(10,10,10,.1);margin-top:16px;padding-top:16px}
+.lu .comeco2 .kick{display:inline-block;background:var(--laranja);color:var(--tinta);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 7px;border-radius:4px;margin:0 0 8px}
+.lu .comeco2 b{display:block;font-size:18px;line-height:1.25;margin:0 0 6px}
+.lu .comeco2 p{font-size:15px;color:var(--t72);margin:0 0 8px}
+.lu .comeco2 small{font-size:13px;font-weight:700}
+.ent{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border:1px solid var(--t12);border-radius:14px;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
+.item .ico{width:44px;height:44px;border-radius:10px;background:var(--tinta);color:#fff;display:grid;place-items:center;font-weight:900;font-size:12px}
+.item .ico svg{width:20px;height:20px}
+.item b{font-size:15.5px;line-height:1.25}.item small{font-size:12.5px;color:var(--t50);line-height:1.35;flex:1}
+.item .btn{padding:13px 10px;font-size:13px;letter-spacing:0;margin-top:auto}
+.convite{background:var(--tinta);color:#fff;border-radius:16px;padding:22px 20px}
+.convite b{display:block;font-size:20px;line-height:1.25;margin:0 0 8px}
+.convite p{color:rgba(255,255,255,.75);margin:0 0 16px;font-size:15px}
+.convite .btn{background:#FFCC00}
+@media (max-width:380px){.ent{grid-template-columns:1fr}}
+.item small b{font-size:inherit;line-height:inherit;color:var(--tinta)}.item.urg small b{color:var(--alerta)}.item.urg .ico{background:var(--alerta)}
+.item .ok{font-size:12px;font-weight:700;color:#1f7a37}
+.item .msg{font-size:12px;color:var(--alerta)}
+.fim{text-align:center;font-size:12.5px;color:var(--t50);margin:26px 0 0}
 </style>
 <link rel="stylesheet" href="../marca.css?v=6">
 </head>
@@ -72,25 +98,30 @@ const DEMO={nome:'Camila',reuniao:'07/10/2026',doc:'',
   comeco:'Arrumar a casa antes de divulgar.\nNos próximos 30 dias, foque na Fase 1: decidir sobre a proposta da editora, corrigir as categorias na Amazon e padronizar a sinopse. Divulgação vem depois.',
   gravacao:true,expira_em:new Date(Date.now()+24*86400000).toISOString()};
 function render(j){
-  // "Por onde começar": se a Lu escrever mais de uma linha, a primeira vira o título do bloco
   const cm=(j.comeco||'').split('\n').map(s=>s.trim()).filter(Boolean);
   const cmTit=cm.length>1?cm[0]:'', cmTxt=cm.length>1?cm.slice(1).join('\n'):cm.join('\n');
+  const base=j.plano_em?new Date(j.plano_em):new Date();
+  const ate=new Date(base.getTime()+30*86400000).toLocaleDateString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit'});
   const pdf=j.doc?'https://docs.google.com/document/d/'+encodeURIComponent(j.doc)+'/export?format=pdf':'#';
-  const falta=j.expira_em?Math.max(1,Math.ceil((new Date(j.expira_em)-new Date())/86400000)):null;
+  const falta=j.expira_em?Math.max(1,Math.ceil((new Date(j.expira_em)-new Date())/86400000)):null, urg=falta!==null&&falta<=7;
+  const PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
   app.innerHTML=`${j.reuniao?`<p class="olho">Reunião realizada em ${esc(j.reuniao)}</p>`:''}
   <h1>${j.nome?esc(j.nome)+', o seu':'O seu'} Plano de Ação está pronto.</h1>
-  <p class="sub">Está tudo o que definimos na reunião, por escrito, para você executar no seu ritmo.</p>
-  ${j.recado?`<div class="bloco recado"><span class="kick">Recado da Lu</span><p>${esc(j.recado)}</p>
-    <div class="ass"><i>L</i><span><b>Luciana</b><small>Time de especialistas · The Book Business</small></span></div></div>`:''}
-  ${cm.length?`<div class="bloco comeco"><span class="kick">Por onde começar</span>${cmTit?`<h2>${esc(cmTit)}</h2>`:''}<p>${esc(cmTxt)}</p></div>`:''}
-  <div class="bloco"><span class="kick">O seu Plano de Ação</span>
-    <div class="doc"><span class="ic">PDF</span><span><b>Plano de Ação${j.nome?' · '+esc(j.nome):''}</b><small>O documento completo, com todas as fases e tarefas</small></span></div>
-    <a class="btn" href="${pdf}"${j.doc?'':' onclick="return false"'}>${ICO} Baixar o meu Plano de Ação</a>
-    <p class="nota">Guarde no seu computador ou imprima. Este link fica sempre disponível.</p></div>
-  ${j.gravacao?`<div class="bloco"><span class="kick">Gravação da reunião</span><h2>Assista de novo quando quiser revisar.</h2>
-    <div class="prazo"><div class="dias"><b>${falta}</b><small>${falta===1?'DIA':'DIAS'}</small></div><p><b>Disponível por 30 dias, até ${dia(j.expira_em)}.</b> Depois disso a gravação é apagada. Baixe para guardar.</p></div>
-    <a class="btn sec" href="${token?'../reuniao/?t='+encodeURIComponent(token)+'&src=plano':'#'}">Assistir e baixar a gravação</a></div>`:''}
-  <a class="dezza" href="${DEZZA}" target="_blank" rel="noopener"><span class="dz-av">D</span><span class="dz-tx"><small>Quer seguir com o time?</small><b>Fale com a Dezza, do nosso time</b><em>Responde pelo WhatsApp</em></span><span class="dz-seta">→</span></a>`;
+  ${j.recado||cm.length?`<div class="sec3"><div class="lu">${j.recado?`<p>${esc(j.recado)}</p><p class="assin">Lu, do time da Dany</p>`:''}
+    ${cm.length?`<div class="comeco2"${j.recado?'':' style="border:0;margin:0;padding:0"'}><span class="kick">Seu primeiro passo</span>${cmTit?`<b>${esc(cmTit)}</b>`:''}<p>${esc(cmTxt)}</p><small>Para fazer até ${ate}</small></div>`:''}</div></div>`:''}
+  <div class="sec3"><span class="tt">O que é seu</span><div class="ent"${j.gravacao?'':' style="grid-template-columns:1fr"'}>
+    <div class="item"><span class="ico">PDF</span><b>Plano de Ação</b><small>Fica sempre disponível.</small><a class="btn" href="${pdf}"${j.doc?'':' onclick="return false"'}>${ICO} Baixar</a></div>
+    ${j.gravacao?`<div class="item${urg?' urg':''}"><span class="ico">${PLAY}</span><b>Gravação da reunião</b><small><b>Disponível por 30 dias${j.expira_em?', até '+dia(j.expira_em):''}.</b> Depois é apagada.</small>
+      ${j.baixou?'<span class="ok">✓ Você já baixou</span>':''}<span class="msg" id="gmsg"></span><button class="btn" id="gbaixar" type="button">${ICO} Baixar</button></div>`:''}
+  </div></div>
+  <div class="sec3"><div class="convite"><b>Quer seguir com o time?</b><p>Este plano é para você executar. Se quiser fazer isso com acompanhamento, a Dezza mostra os caminhos que fazem sentido para o seu momento.</p><a class="btn" href="${DEZZA}" target="_blank" rel="noopener">Falar com a Dezza</a></div></div>
+  <p class="fim">Este plano é seu. Guarde este link.</p>`;
+  const g=document.getElementById('gbaixar');
+  if(g) g.onclick=async()=>{ if(!token) return; g.disabled=true;
+    // 03/12: baixa a gravação direto daqui e registra o download (o lembrete do dia 23 não vai para quem já baixou)
+    try{const r=await fetch(SUPA+'diag_reuniao_baixar',{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:token})});
+      const x=await r.json(); if(!x||!x.ok) throw new Error(); location.href=x.url; setTimeout(()=>{g.disabled=false;},4000);}
+    catch(e){g.disabled=false;document.getElementById('gmsg').textContent='Não consegui abrir agora. Tente de novo ou fale com a Dezza.';}};
 }
 (async()=>{
   if(!token){render(DEMO);return;}
