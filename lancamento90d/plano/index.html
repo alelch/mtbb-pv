@@ -382,29 +382,42 @@ body{background:var(--fundo)}
 /* 03/12 cliente: "ta horrivel essa tela inicial" → banner; depois "sem foto da dany, algo institucional": faixa laranja com o Plano no celular (topo no celular, lateral no computador). */
 .entrar{max-width:460px;padding-block:28px 56px}
 .entrar-cartao{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 2px 18px rgba(120,80,20,.09)}
-.entrar-banner{position:relative;height:250px;overflow:hidden;background:var(--laranja);background-image:radial-gradient(circle at 15% 20%,rgba(255,255,255,.22),transparent 45%),radial-gradient(circle at 90% 100%,rgba(0,0,0,.10),transparent 50%)}
-.entrar-cel{position:absolute;left:50%;top:34px;width:230px;margin-left:-115px;padding:9px;background:#111;border-radius:34px;transform:rotate(-5deg);box-shadow:0 24px 40px rgba(60,20,0,.35)}
-.cel-tela{background:#fdf7ec;border-radius:26px;padding:26px 18px 30px;min-height:320px}
-.cel-olho{margin:0;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--laranja)}
-.cel-tit{margin:4px 0 12px;font-size:19px;font-weight:800;letter-spacing:-.02em;color:var(--tinta)}
-.cel-barra{height:7px;border-radius:4px;background:#eadfcc;overflow:hidden;margin-bottom:16px}
-.cel-barra i{display:block;width:50%;height:100%;background:var(--laranja);border-radius:4px}
-.cel-lista{list-style:none;margin:0;padding:0;display:grid;gap:9px}
-.cel-lista li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:11px 12px;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--tinta);box-shadow:0 1px 4px rgba(120,80,20,.08)}
-.cel-lista span{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #d9cbb4;background:#fff;position:relative}
+.entrar-banner{position:relative;height:280px;overflow:hidden;background:#ffe9d6;background-image:radial-gradient(circle at 80% 15%,#ffc9a6 0,transparent 45%),radial-gradient(circle at 10% 90%,#ffd5b8 0,transparent 40%)}
+.bc{position:absolute;background:#fff;border-radius:18px;box-shadow:0 14px 32px rgba(150,70,20,.18);padding:14px}
+.bc-olho{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--laranja)}
+.bc1{right:14px;top:30px;width:122px;padding:12px;transform:rotate(4deg);z-index:2}
+.bc1 .bc-olho{font-size:8.5px;white-space:nowrap;letter-spacing:.03em}
+.bc-n{font-size:30px;font-weight:900;letter-spacing:-.04em;line-height:1;margin-top:4px}
+.bc-n small{font-size:13px;color:var(--tinta-55);font-weight:700;letter-spacing:0}
+.bc1 p{margin:2px 0 0;font-size:11.5px;color:var(--tinta-55)}
+.bc2{left:16px;top:24px;width:214px;transform:rotate(-2deg);display:grid;gap:7px}
+.bc-tit{margin:0 0 2px;font-size:14.5px;font-weight:900;letter-spacing:-.02em;line-height:1.2;color:var(--tinta)}
+.bc3{display:none}
+.bc4{right:14px;bottom:26px;padding:9px 13px;border-radius:999px;font-size:11.5px;font-weight:700;display:flex;gap:7px;align-items:center;transform:rotate(3deg);z-index:2}
+.bc4 i{width:8px;height:8px;border-radius:50%;background:#3ccf7a}
+.cel-lista{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.cel-lista li{display:flex;align-items:center;gap:9px;background:#fff;border-radius:12px;padding:9px 10px;font-size:12.5px;font-weight:700;line-height:1.25;color:var(--tinta);box-shadow:0 1px 4px rgba(120,80,20,.1);border:1px solid #f3eadc}
+.cel-lista span{flex:none;width:18px;height:18px;border-radius:6px;border:2px solid #d9cbb4;background:#fff;position:relative}
 .cel-lista li.ok{color:var(--tinta-55)}
 .cel-lista li.ok span{background:var(--laranja);border-color:var(--laranja)}
-.cel-lista li.ok span::after{content:"";position:absolute;left:5px;top:1px;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.cel-lista li.ok span::after{content:"";position:absolute;left:4px;top:0;width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
 .entrar-corpo{padding:26px 24px 28px}
 .entrar-corpo .logo{margin-bottom:18px}
 @media (min-width:860px){
   .entrar{max-width:900px;padding-block:56px 72px}
   .entrar-cartao{display:grid;grid-template-columns:380px minmax(0,1fr)}
-  .entrar-banner{height:auto;min-height:100%}
-  .entrar-cel{top:50%;width:270px;margin-left:-135px;border-radius:40px;padding:10px;transform:translateY(-50%) rotate(-5deg)}
-  .cel-tela{border-radius:31px;padding:30px 20px 40px;min-height:0}
-  .cel-tit{font-size:21px}
-  .cel-lista li{font-size:14.5px;padding:13px 14px}
+  .entrar-banner{height:auto;min-height:600px}
+  .bc{padding:18px;border-radius:20px}
+  .bc1{left:28px;right:auto;top:44px;width:220px;padding:18px;transform:rotate(-4deg)}
+  .bc1 .bc-olho{font-size:10px;letter-spacing:.05em}
+  .bc-n{font-size:44px}.bc-n small{font-size:16px}
+  .bc1 p{font-size:12.5px}
+  .bc2{left:62px;top:190px;width:288px;gap:8px;transform:rotate(2deg)}
+  .bc-tit{font-size:17px}
+  .cel-lista li{font-size:13.5px;padding:11px 12px}
+  .bc3{display:flex;right:22px;bottom:96px;padding:12px 16px;background:var(--tinta);color:#fff;font-size:13px;font-weight:700;gap:10px;align-items:center;transform:rotate(-3deg);z-index:2}
+  .bc3 b{background:var(--laranja);color:var(--tinta);border-radius:8px;padding:4px 8px;font-size:12px}
+  .bc4{left:28px;right:auto;bottom:40px;font-size:12.5px;padding:10px 15px}
   .entrar-corpo{padding:44px 44px 40px}
 }
 
@@ -482,17 +495,18 @@ body{background:var(--fundo)}
 <body class="sem-conta">
 <section class="env entrar" id="entrar" hidden>
   <div class="entrar-cartao">
-  <div class="entrar-banner" aria-hidden="true"><div class="entrar-cel"><div class="cel-tela">
-    <p class="cel-olho">Esta semana</p>
-    <p class="cel-tit">Semana 4 de 12</p>
-    <div class="cel-barra"><i></i></div>
-    <ul class="cel-lista">
-      <li class="ok"><span></span>Preparar a amostra do livro</li>
-      <li class="ok"><span></span>Pedir endossos</li>
-      <li><span></span>Listar livros comparáveis</li>
-      <li><span></span>Postar no Grupo</li>
-    </ul>
-  </div></div></div>
+  <div class="entrar-banner" aria-hidden="true">
+    <div class="bc bc1"><span class="bc-olho">Seu livro sai em</span><div class="bc-n">60 <small>dias</small></div><p>1 de fevereiro</p></div>
+    <div class="bc bc2"><span class="bc-olho">Semana 4 de 12</span><p class="bc-tit">Endossos e estudo do mercado</p>
+      <ul class="cel-lista">
+        <li class="ok"><span></span>Preparar a amostra</li>
+        <li class="ok"><span></span>Pedir endossos</li>
+        <li><span></span>Listar livros comparáveis</li>
+        <li><span></span>Postar no Grupo</li>
+      </ul></div>
+    <div class="bc bc3"><b>2/4</b>tarefas da semana</div>
+    <div class="bc bc4"><i></i>salvo na sua conta</div>
+  </div>
   <div class="entrar-corpo">
   <h1 class="logo"><span>Lançamento</span><span class="b">90D</span></h1>
   <h2 class="d">Seu plano de 90 dias</h2>
