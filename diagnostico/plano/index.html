@@ -52,7 +52,7 @@ p{margin:0 0 14px;color:var(--t72)}
 .tcab .obj{font-size:13px;color:var(--t50);margin-top:4px;line-height:1.4}
 .tcab .seta{font-size:18px;color:var(--t50);transition:transform .2s}
 .tarefa.aberta .seta{transform:rotate(180deg)}
-.tcorpo{display:none;padding:0 14px 14px 70px}.tarefa.aberta .tcorpo{display:block}
+.tcorpo{display:block;padding:0 14px 14px 70px}   /* 03/12: tarefas sempre abertas, sem marcar como feita (Alexandre: "isso n quero") */
 .tcorpo .passo{display:grid;grid-template-columns:26px minmax(0,1fr);gap:6px;color:var(--t72);margin:0 0 10px}
 .tcorpo .passo b{color:var(--tinta)}
 .feito{display:flex;align-items:center;gap:10px;margin-top:6px;font-weight:700;font-size:14px;cursor:pointer;user-select:none}
@@ -133,8 +133,7 @@ function converter(texto) {
 const SUPA = 'https://jsqtpsxpaclslakafmvd.supabase.co/rest/v1/rpc/';
 const KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpzcXRwc3hwYWNsc2xha2FmbXZkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzMTY5NTMsImV4cCI6MjA5MDg5Mjk1M30.6f3CmgozaE3fTORF0SBSeRDzZNZ1E27tcdQ9h6tKLgc';
 const TOKEN = new URLSearchParams(location.search).get('t');
-let D, P, total, feitas = {};
-const CHAVE = 'plano_' + (TOKEN || 'demo');
+let D, P;
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
@@ -159,30 +158,24 @@ function render() {
   ${P.reuniao ? `<p class="olho">Reunião realizada em ${esc(P.reuniao)}</p>` : ''}
   <h1>${esc(D.nome)}, este é o seu plano.${D.livro ? `<em>${esc(D.livro)}</em>` : ''}</h1>
   <div class="indice">${[['como','Como funciona'],['teoria','A teoria'],['onde','Onde você está'],...P.fases.map(f => ['fase' + f.n, 'Fase ' + f.n]),['depois','Pra depois'],['fechar','Para fechar']].filter(([id]) => id.startsWith('fase') || S[id]).map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}</div>
-  <div class="prog"><b id="progTxt"></b><div class="bar"><i id="progBar"></i></div></div>
   ${sec('como', S.como)}
   ${sec('teoria', S.teoria)}
   ${S.onde ? `<section class="sec" id="onde"><h2>${esc(cap(S.onde.titulo))}</h2>${paras(S.onde.texto)}${notas}</section>` : ''}
   ${P.fases.map(f => `<section class="fase" id="fase${f.n}"><span class="num">Fase ${f.n} de ${P.fases.length}</span><h2>${esc(cap(f.nome))}</h2>${f.prazo ? `<div class="prazo">Prazo: ${esc(f.prazo)}</div>` : ''}${paras(f.intro)}
-    ${f.tarefas.map(t => `<div class="tarefa ${feitas[t.n] ? 'feita' : ''}" id="t${t.n}"><div class="tcab" onclick="abre(${t.n})"><span class="n">${t.n}</span><span><h3>${esc(t.titulo)}</h3>${t.objetivo ? `<div class="obj">Objetivo: ${esc(t.objetivo)}</div>` : ''}</span><span class="seta">⌄</span></div>
-      <div class="tcorpo">${paras(t.texto)}<label class="feito"><input type="checkbox" ${feitas[t.n] ? 'checked' : ''} onchange="marca(${t.n}, this.checked)"> Marcar como feita</label></div></div>`).join('')}</section>`).join('')}
+    ${f.tarefas.map(t => `<div class="tarefa" id="t${t.n}"><div class="tcab"><span class="n">${t.n}</span><span><h3>${esc(t.titulo)}</h3>${t.objetivo ? `<div class="obj">Objetivo: ${esc(t.objetivo)}</div>` : ''}</span></div>
+      <div class="tcorpo">${paras(t.texto)}</div></div>`).join('')}</section>`).join('')}
   ${sec('depois', S.depois)}
   ${sec('horizontes', S.horizontes, S.horizontes ? cap(S.horizontes.titulo) : '')}
   ${S.fechar ? `<section class="sec" id="fechar"><h2>Para fechar</h2>${paras(S.fechar.texto)}${P.assinatura ? `<div class="ass"><b>${esc(P.assinatura.nome)}</b><span>${esc(P.assinatura.cargo)}</span></div>` : ''}</section>` : ''}
   <section class="sec"><h2>Seus materiais</h2><div class="mat">
     ${D.token && D.gravacao === false ? '' : `<a href="${D.token ? '../reuniao/?t=' + encodeURIComponent(D.token) + '&src=plano' : '#'}"><span class="ic">▶</span><span>Gravação da reunião<small>disponível por 30 dias depois da reunião</small></span></a>`}
-    <a href="#" onclick="document.querySelectorAll('.tarefa').forEach(x => x.classList.add('aberta'));window.print();return false"><span class="ic">PDF</span><span>Salvar este plano em PDF<small>para imprimir ou guardar</small></span></a>
+    <a href="#" onclick="window.print();return false"><span class="ic">PDF</span><span>Salvar este plano em PDF<small>para imprimir ou guardar</small></span></a>
   </div></section>
   <section class="sec"><h2>Quer seguir com o time?</h2><p>Este plano é para você executar. Se quiser fazer isso com acompanhamento, a Dezza mostra os caminhos que fazem sentido para o seu momento.</p><a class="btn" href="https://thebookbusiness.com.br/dezza" target="_blank" rel="noopener">Falar com a Dezza</a></section>
   <p class="rodape">Este plano é pessoal e foi feito para você.</p>`;
-  prog();
 }
-function prog() { const n = Object.values(feitas).filter(Boolean).length; document.getElementById('progTxt').textContent = `${n} de ${total} tarefas feitas`; document.getElementById('progBar').style.width = (n / total * 100) + '%'; }
-function abre(n) { document.getElementById('t' + n).classList.toggle('aberta'); }
-function marca(n, v) { feitas[n] = v; try { localStorage.setItem(CHAVE, JSON.stringify(feitas)); } catch (e) {} document.getElementById('t' + n).classList.toggle('feita', v); prog(); }
 function iniciar(d) {
-  D = d; P = D.plano; total = P.fases.reduce((n, f) => n + f.tarefas.length, 0) || 1;
-  try { feitas = JSON.parse(localStorage.getItem(CHAVE) || '{}'); } catch (e) {}
+  D = d; P = D.plano;
   render();
 }
 (async () => {
