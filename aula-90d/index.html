@@ -19,7 +19,8 @@
   - Entrada: link normal (pede nome e e-mail) ou link mágico ?nome=&email=&telefone=.
   - Teste: ?teste=1 (não mexe no AC) · &t=4800 (começa nesse segundo) · &estado=espera|fim
 -->
-<link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://scripts.converteai.net">
+<link rel="preconnect" href="https://cdn.converteai.net">
 <link rel="preconnect" href="https://i.ytimg.com">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../liberada-90d/assets/2026/03/poppins-v24-latin-600.woff2">
 <script>
@@ -50,8 +51,8 @@ button{font:inherit}
 /* topo */
 .topo{position:sticky;top:0;z-index:20;height:var(--topo);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:var(--bg)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.01em}
-.logo i{width:30px;height:22px;border-radius:7px;background:var(--verde);display:grid;place-items:center}
-.logo i::after{content:"";border-left:8px solid var(--verde-esc);border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.logo i{width:30px;height:22px;border-radius:7px;background:#FF0033;display:grid;place-items:center}
+.logo i::after{content:"";border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
 .eu{width:34px;height:34px;border-radius:50%;background:#5b4bd6;display:grid;place-items:center;font-weight:600;font-size:15px;color:#fff;text-transform:uppercase}
 
 /* grade */
@@ -59,6 +60,7 @@ button{font:inherit}
 .col{min-width:0}
 .video{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}
 .video #yt,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.video vturb-smartplayer{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .escudo{position:absolute;inset:0;z-index:2;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .som{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.22);color:#fff;font-weight:600;font-size:16px;padding:14px 22px;border-radius:99px;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 .som svg{width:22px;height:22px}
@@ -244,7 +246,7 @@ h1.titulo{font-size:20px;line-height:1.35;font-weight:600;margin:14px 0 10px}
 <script>
 (function(){
 'use strict';
-var VID='CInJET9aMj8', DUR=5927, PITCH=4060, BOTAO=4819, HORA_UTC=23; /* 20h em Brasília = 23h UTC */
+var VT_ORG='6b353be1-c671-4a98-af52-02bc731efaae', VID='6b10e7cfc3a6a5ff20a95ad8', DUR=5927, PITCH=4060, BOTAO=4819, HORA_UTC=23; /* 20h em Brasília = 23h UTC */
 var FN='https://jsqtpsxpaclslakafmvd.supabase.co/functions/v1/sala-90d';
 var $=function(id){return document.getElementById(id);};
 var Q=new URLSearchParams(location.search);
@@ -424,23 +426,21 @@ function iniciarAula(){
   var st=estado();
   avancarChat(st.seg);
   if(st.seg>=BOTAO) mostrarBotao(st.dia);
-  if(!window.YT||!YT.Player){
-    window.onYouTubeIframeAPIReady=criarPlayer;
-    if(!document.querySelector('script[src*="iframe_api"]')){var s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s);}
-  } else criarPlayer();
+  criarPlayer();
   clearInterval(loop);loop=setInterval(sincronizar,1000);
   clearInterval(ping);ping=setInterval(function(){enviar('ping').then(function(r){if(r&&r.agora)pintarAgora(r.agora);});},60e3);
   clearInterval(pollAgora);lerAgora();
   addEventListener('pagehide',sair);
 }
 function criarPlayer(){
-  if(player) return;
   if(!$('yt')){var d=document.createElement('div');d.id='yt';$('caixaVideo').insertBefore(d,$('caixaVideo').firstChild);}
-  var st=estado();
-  player=new YT.Player('yt',{videoId:VID,host:'https://www.youtube-nocookie.com',
-    playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,rel:0,modestbranding:1,playsinline:1,iv_load_policy:3,start:Math.floor(st.seg||0)},
-    events:{onReady:function(){pronto=true;player.mute();player.playVideo();sincronizar(true);}}});
+  if(player||$('yt').querySelector('vturb-smartplayer')) return;
+  var el=document.createElement('vturb-smartplayer');el.id='vid-'+VID;
+  $('yt').innerHTML='';$('yt').appendChild(el);
+  el.addEventListener('player:ready',function(){player=el;pronto=true;try{el.mute();}catch(e){}tocar();sincronizar(true);});
+  if(!document.querySelector('script[data-vturb]')){var s=document.createElement('script');s.src='https://scripts.converteai.net/'+VT_ORG+'/players/'+VID+'/v4/player.js';s.async=true;s.setAttribute('data-vturb','1');document.head.appendChild(s);}
 }
+function tocar(){try{var r=player.play();if(r&&r.catch)r.catch(function(){});}catch(e){}}
 var ultimoAjuste=0;
 function sincronizar(forcar){
   var st=estado();
@@ -449,19 +449,18 @@ function sincronizar(forcar){
   if(st.seg>=PITCH) umaVez('pitch');
   if(st.seg>=BOTAO&&!viuBotao) mostrarBotao(st.dia);
   if(!pronto) return;
-  var es=player.getPlayerState?player.getPlayerState():-1;
-  if(es===2||es===5||es===-1||es===0){player.playVideo();}
-  var cur=player.getCurrentTime?player.getCurrentTime():0;
-  if((forcar===true||Math.abs(cur-st.seg)>4)&&Date.now()-ultimoAjuste>3000){ultimoAjuste=Date.now();player.seekTo(st.seg,true);}
+  if(player.paused) tocar();
+  var cur=+player.currentTime||0;
+  if((forcar===true||Math.abs(cur-st.seg)>4)&&Date.now()-ultimoAjuste>3000){ultimoAjuste=Date.now();try{player.seek(st.seg);}catch(e){}}
 }
 function mostrarBotao(dia){viuBotao=true;ls.set('sala90d_botao_'+dia,'1');umaVez('botao');montarOferta(dia);}
 function sair(){var st=estado();if(st.fase==='aula'&&!viuBotao&&!enviados['nao_viu|'+st.dia]){enviados['nao_viu|'+st.dia]=1;enviar('nao_viu',null,true);}}
-function pararAula(){clearInterval(loop);clearInterval(ping);clearInterval(pollAgora);removeEventListener('pagehide',sair);$('pPublico').hidden=true;if(player&&player.destroy){try{player.destroy();}catch(e){}player=null;pronto=false;}}
+function pararAula(){clearInterval(loop);clearInterval(ping);clearInterval(pollAgora);removeEventListener('pagehide',sair);$('pPublico').hidden=true;if(player){try{player.pause();}catch(e){}if($('yt'))$('yt').innerHTML='';player=null;pronto=false;}}
 
 /* som: o navegador só deixa o vídeo começar sem som; o toque libera */
 $('escudo').addEventListener('click',function(){
   if(!pronto) return;
-  if(mudo){player.unMute();player.setVolume(100);mudo=false;$('som').hidden=true;sincronizar(true);}
+  if(mudo){try{player.unmute();if(player.setVolume)player.setVolume(1);}catch(e){}mudo=false;$('som').hidden=true;sincronizar(true);}
 });
 $('btTela').addEventListener('click',function(){
   var v=$('caixaVideo');
