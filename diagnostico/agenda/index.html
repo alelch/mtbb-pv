@@ -176,7 +176,7 @@ function render(){
   const dias={}; slots.forEach(s=>{ (dias[fChave(s)]=dias[fChave(s)]||[]).push(s); });
   const chaves=Object.keys(dias).sort(); const vis=mostrarTudo?chaves:chaves.slice(0,6);
   app.innerHTML=`<div class="trilha" aria-label="Etapas do Diagnóstico"><div class="feito"><i></i>Questionário</div><div class="agora"><i></i>Agenda</div><div><i></i>Reunião</div><div><i></i>Plano</div></div><h1>${trocando?'Escolha o novo horário':'Escolha o dia e o horário'}${!trocando&&nome?', '+nome:''}</h1>
-  <p class="lead">A reunião é com o time da Dany, pelo Google Meet, e dura 1 hora. Horários de Brasília.</p>
+  <p class="lead">A reunião é com o time da Dany, pelo Google Meet. Horários de Brasília.</p>
   ${vis.map(k=>{ const d0=new Date(dias[k][0]); const sem=d0.toLocaleDateString('pt-BR',{weekday:'short',timeZone:TZ}).replace('.',''); const num=d0.toLocaleDateString('pt-BR',{day:'numeric',timeZone:TZ}); const mes=d0.toLocaleDateString('pt-BR',{month:'short',timeZone:TZ}).replace('.','');
     return `<div class="dia"><div class="dt"><small>${esc(sem)}</small><b>${esc(num)}</b><em>${esc(mes)}</em></div><div class="cx"><span>${esc(fDia(dias[k][0]))}</span><div class="horas">${dias[k].map(s=>`<button type="button" data-s="${esc(s)}" aria-pressed="${escolhido===s}">${esc(fHora(s))}</button>`).join('')}</div></div></div>`; }).join('')}
   ${!mostrarTudo&&chaves.length>vis.length?`<button class="mais" type="button" id="mais">Ver mais datas</button>`:''}
@@ -206,7 +206,7 @@ function obrigado(nome, inicio, meet, voltou){
     <ul class="vai">
       <li><b>No seu e-mail</b> (o da compra): o convite com o link do Google Meet.</li>
       <li><b>No seu WhatsApp</b>: a confirmação e um lembrete na véspera.</li>
-      <li><b>No dia</b>: é só entrar pelo link, no horário. A reunião dura 1 hora e é gravada. A gravação fica disponível por 30 dias; depois é apagada.</li>
+      <li><b>No dia</b>: é só entrar pelo link, no horário. A reunião é gravada. A gravação fica disponível por 30 dias; depois é apagada.</li>
       <li><b>Depois</b>: em até 7 dias, você recebe o seu Plano de Ação por escrito.</li>
     </ul>
     ${voltou?'<div class="acoes"><button class="btn2" type="button" id="trocar">Preciso trocar o horário</button></div>':''}

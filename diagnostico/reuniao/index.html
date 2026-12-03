@@ -75,7 +75,7 @@ function blocoGravacao(j){
   if(!j.gravacao){
     if(j.reuniao_em && new Date(j.reuniao_em)>new Date()) return `<div class="bloco"><span class="kick">A sua reunião</span><h2>${esc(diaLongo(j.reuniao_em))}, às ${hora(j.reuniao_em)}</h2>
       ${j.meet?`<p><a class="btn sec" href="${esc(j.meet)}" target="_blank" rel="noopener">Entrar na reunião</a></p>`:''}
-      <ul class="linha"><li>A reunião dura 1 hora e é gravada.</li><li>A gravação aparece nesta página e fica disponível por <b>30 dias</b>. Depois disso ela é apagada, então baixe para guardar.</li><li>Em até 7 dias, você recebe o seu Plano de Ação por escrito.</li></ul></div>`;
+      <ul class="linha"><li>A reunião é gravada.</li><li>A gravação aparece nesta página e fica disponível por <b>30 dias</b>. Depois disso ela é apagada, então baixe para guardar.</li><li>Em até 7 dias, você recebe o seu Plano de Ação por escrito.</li></ul></div>`;
     return `<div class="bloco"><span class="kick">Gravação</span><h2>A gravação chega aqui em breve.</h2><p>Assim que ficar pronta, você recebe um e-mail. Ela fica disponível nesta página por <b>30 dias</b> para você assistir e baixar. Depois disso é apagada.</p></div>`;
   }
   const falta=Math.max(1,Math.ceil((new Date(j.expira_em)-new Date())/86400000)), urg=falta<=7;
@@ -86,7 +86,7 @@ function blocoGravacao(j){
       <p>Baixe agora e guarde no seu computador ou no seu Drive.</p></div></div>
     <button class="btn" id="baixar" type="button">${ICO_BAIXAR} Baixar a minha gravação</button>
     ${j.baixou?'<div class="ok">✓ Você já baixou. Pode baixar de novo se precisar.</div>':''}
-    <p class="nota" id="baixar_msg">O arquivo tem cerca de 1 hora de vídeo. Se o Google avisar que não consegue verificar vírus por ser grande, é só clicar em "Fazer o download mesmo assim".</p></div>`;
+    <p class="nota" id="baixar_msg">O arquivo é grande. Se o Google avisar que não consegue verificar vírus por ser grande, é só clicar em "Fazer o download mesmo assim".</p></div>`;
 }
 function blocoPlano(j){
   if(j.plano) return `<div class="bloco"><span class="kick">Plano de Ação</span><h2>O seu Plano de Ação está pronto.</h2><p>Tudo o que definimos na reunião, por escrito, com os próximos passos. Este fica sempre disponível.</p><a class="btn sec" href="${esc(j.plano)}" target="_blank" rel="noopener">Abrir o meu Plano de Ação</a></div>`;

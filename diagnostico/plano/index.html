@@ -79,7 +79,7 @@ const total = P.fases.reduce((n, f) => n + f.tarefas.length, 0);
 let feitas = {}; try { feitas = JSON.parse(localStorage.getItem('plano_demo') || '{}'); } catch (e) {}
 function paras(lista, opt) {
   return (lista || []).map(p => {
-    if (/link da sua reunião/i.test(p)) return `<a class="video" href="#" onclick="return false"><span class="play">▶</span><span>Assistir à gravação da nossa reunião<small>1h · disponível por 30 dias</small></span></a>`;
+    if (/link da sua reunião/i.test(p)) return `<a class="video" href="#" onclick="return false"><span class="play">▶</span><span>Assistir à gravação da nossa reunião<small>disponível por 30 dias</small></span></a>`;
     const fm = p.match(/^(DESCONHECIDOS\s*→.*?FÃS)\s*(.*)$/);
     if (fm) return `<div class="funil">${fm[1].split('→').map(x => `<div>${esc(cap(x.trim()))}</div>`).join('')}</div>${fm[2] ? `<p>${esc(fm[2])}</p>` : ''}`;
     const g = p.match(/^(Gargalo \d+ — [^)]*\))\s*(.*)$/) || p.match(/^(Gargalo \d+ — [^.]+\.)\s*(.*)$/);
@@ -109,7 +109,7 @@ function render() {
   ${sec('horizontes', S.horizontes, S.horizontes ? cap(S.horizontes.titulo) : '')}
   ${S.fechar ? `<section class="sec" id="fechar"><h2>Para fechar</h2>${paras(S.fechar.texto)}${P.assinatura ? `<div class="ass"><b>${esc(P.assinatura.nome)}</b><span>${esc(P.assinatura.cargo)}</span></div>` : ''}</section>` : ''}
   <section class="sec"><h2>Seus materiais</h2><div class="mat">
-    <a href="#" onclick="return false"><span class="ic">▶</span><span>Gravação da reunião<small>1h · disponível por 30 dias</small></span></a>
+    <a href="#" onclick="return false"><span class="ic">▶</span><span>Gravação da reunião<small>disponível por 30 dias</small></span></a>
     <a href="#" onclick="return false"><span class="ic">PDF</span><span>Este plano em PDF<small>para imprimir ou guardar</small></span></a>
   </div></section>
   <section class="sec"><h2>Quer seguir com o time?</h2><p>Este plano é para você executar. Se quiser fazer isso com acompanhamento, a Dezza mostra os caminhos que fazem sentido para o seu momento.</p><a class="btn" href="#" onclick="return false">Falar com a Dezza</a></section>
