@@ -88,7 +88,7 @@ function render(j){
     <a class="btn" href="${pdf}"${j.doc?'':' onclick="return false"'}>${ICO} Baixar o meu Plano de Ação</a>
     <p class="nota">Guarde no seu computador ou imprima. Este link fica sempre disponível.</p></div>
   ${j.gravacao?`<div class="bloco"><span class="kick">Gravação da reunião</span><h2>Assista de novo quando quiser revisar.</h2>
-    <div class="prazo"><div class="dias"><b>${falta}</b><small>${falta===1?'DIA':'DIAS'}</small></div><p><b>Disponível até ${dia(j.expira_em)}.</b> Depois disso a gravação é apagada. Baixe para guardar.</p></div>
+    <div class="prazo"><div class="dias"><b>${falta}</b><small>${falta===1?'DIA':'DIAS'}</small></div><p><b>Disponível por 30 dias, até ${dia(j.expira_em)}.</b> Depois disso a gravação é apagada. Baixe para guardar.</p></div>
     <a class="btn sec" href="${token?'../reuniao/?t='+encodeURIComponent(token)+'&src=plano':'#'}">Assistir e baixar a gravação</a></div>`:''}
   <a class="dezza" href="${DEZZA}" target="_blank" rel="noopener"><span class="dz-av">D</span><span class="dz-tx"><small>Quer seguir com o time?</small><b>Fale com a Dezza, do nosso time</b><em>Responde pelo WhatsApp</em></span><span class="dz-seta">→</span></a>`;
 }
