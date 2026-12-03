@@ -367,6 +367,10 @@ body{background:var(--fundo)}
 .bv-links{display:flex;flex-wrap:wrap;gap:4px 16px}
 .bv-livro:disabled{cursor:wait;opacity:.7}
 #antes:not(.tudo) .extra{display:none}
+.antes-segue{margin-top:18px;padding-top:18px;border-top:1px solid var(--linha)}
+.antes-segue p{margin:0 0 12px;font-size:14.5px;line-height:1.5;color:var(--tinta-72)}
+.antes-segue p b{color:var(--tinta)}
+.btn-adiantar{border:0;border-radius:12px;background:var(--laranja);color:var(--tinta);font:inherit;font-weight:800;font-size:14px;padding:12px 20px;cursor:pointer}
 .ver-mais{margin-top:10px;background:none;border:1.5px solid var(--linha-2);border-radius:999px;padding:9px 18px;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--tinta)}
 .ver-mais:hover{border-color:var(--laranja)}
 
@@ -813,9 +817,17 @@ function idsAntes(){
   }
   return ids;
 }
+function proximaAdiantar(){
+  for(var i=0;i<TODOS.length;i++){
+    var b = TODOS[i]; if(!b.semana || b.semana < 4) continue;
+    var ids = idsDe(b); for(var k=0;k<ids.length;k++) if(!estado.feitos[ids[k]]) return b;
+  }
+  return null;
+}
 function blocoAntes(){
-  var gate = janelaGate();
-  var abre = gate ? 'Seus 90 dias começam em '+esc(fmtLongo(gate.ini))+'. Dá para adiantar estas desde já.' : 'Dá para fazer hoje, sem o livro pronto.';
+  // 03/12 cliente: "o quanto antes vc começar, mais chances de sucesso o seu livro terá. Se você ainda não começou, hoje é o melhor dia!"
+  // (antes: "Seus 90 dias começam em [data]", que passava a ideia de esperar)
+  var abre = 'O acesso é vitalício, e quanto antes você começa a planejar o seu lançamento, mais chances de sucesso o seu livro tem. Se ainda não começou, hoje é o melhor dia.';
   var h = '<section class="env"><div class="antes" id="antes">'
     + '<div class="sem-cab"><div>'
     + '<h2>Comece agora</h2></div>'
@@ -833,6 +845,8 @@ function blocoAntes(){
   if(!vis) h = h.replace(/<li class="extra tarefa/g, '<li class="tarefa');   // tudo feito: mostra tudo
   h += '</ul>';
   if(extra && vis) h += '<button type="button" class="ver-mais" id="verMaisAntes" data-n="'+extra+'">Ver as outras tarefas</button>';
+  // 03/12: fez as 9? convida a adiantar a próxima semana com tarefa pendente (da Semana 4 em diante)
+  h += '<div class="antes-segue" id="antesSegue" hidden></div>';
   return h + '</div></section>';
 }
 
@@ -955,6 +969,13 @@ function atualizarProgresso(){
     for(var q=0;q<ia.length;q++) if(estado.feitos[ia[q]]) na++;
     ca.textContent = na + '/' + ia.length;
     ca.className = 'contador' + (na === ia.length ? ' ok' : '');
+    var sg = document.getElementById('antesSegue');
+    if(sg){
+      var prox = na === ia.length ? proximaAdiantar() : null;
+      sg.hidden = !prox;
+      if(prox) sg.innerHTML = '<p><b>Já fez estas?</b> Adiante a '+esc(prox.num)+': '+esc(prox.foco)+'.</p>'
+        + '<button type="button" class="btn-adiantar" data-ir="'+prox.id+'">Abrir a '+esc(prox.num)+'</button>';
+    }
   }
 }
 
@@ -1021,6 +1042,12 @@ function redesenhar(){
 
 /* ---------------- eventos ---------------- */
 
+document.addEventListener('click', function(ev){
+  var ir = ev.target.closest && ev.target.closest('.btn-adiantar'); if(!ir) return;
+  var sec = document.getElementById(ir.getAttribute('data-ir')); if(!sec) return;
+  if(sec.classList.contains('fechada')) alternar(sec.querySelector('.sem-cab'));
+  sec.scrollIntoView({behavior:'smooth', block:'start'});
+});
 document.addEventListener('click', function(ev){
   var b = ev.target.closest && ev.target.closest('#verMaisAntes'); if(!b) return;
   var a = document.getElementById('antes'), tudo = a.classList.toggle('tudo');
