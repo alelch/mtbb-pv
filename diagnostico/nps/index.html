@@ -85,6 +85,12 @@ h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-s
 .dep .ok{font-weight:800;color:#1f7a37;margin:0}
 .pl{margin:22px 0 0;font-size:14px;color:var(--t50);text-align:center}
 #conf{position:fixed;inset:0;pointer-events:none;z-index:9}
+.grav{display:flex;align-items:center;gap:12px;text-decoration:none;color:#0a0a0a;border:1.5px solid rgba(10,10,10,.12);border-radius:12px;padding:14px 16px;margin:22px 0 0;text-align:left}
+.grav:hover{border-color:#fe7743}
+.grav .gi{flex:none;width:40px;height:40px;border-radius:50%;background:#0a0a0a;color:#fff;display:grid;place-items:center}
+.grav .gt{flex:1;display:flex;flex-direction:column;gap:2px}.grav .gt b{font-size:15px}.grav .gt small{font-size:13px;color:rgba(10,10,10,.6)}
+.grav .gs{font-size:20px;font-weight:800;color:#d9531c}
+
 </style>
 <link rel="stylesheet" href="../marca.css?v=6">
 </head>
@@ -92,7 +98,7 @@ h1{font-size:clamp(26px,6.5vw,34px)!important;font-weight:800!important;letter-s
 <main class="wrap">
   <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div id="app"></div>
-  <p style="text-align:center;font-size:11px;color:rgba(10,10,10,.35);margin:28px 0 0">versão 03/12 · botão só no fim</p>
+  <p style="text-align:center;font-size:11px;color:rgba(10,10,10,.35);margin:28px 0 0">versão 03/12 · gravação no obrigado</p>
 </main>
 <script>
 (function(){
@@ -110,13 +116,15 @@ const QS=[
  {id:'melhorar',p:'Existe alguma parte do Diagnóstico que você acredita que possa melhorar?',tipo:'texto',ob:0},
  {id:'recado',p:'Quer deixar algum recado?',d:'Esse espaço é seu. Se ficou alguma coisa que você quer dizer e que não coube nas perguntas acima sobre a reunião ou sobre o seu momento, escreve aqui.',tipo:'texto',ob:0}
 ];
-const R={}; const app=document.getElementById('app');
+const R={}; const app=document.getElementById('app'); let GRAV=false;
+// 03/12: a gravação aparece aqui, depois da avaliação (substitui o e-mail separado da gravação)
+const gravCard=()=>GRAV?`<a class="grav" href="../reuniao/?t=${encodeURIComponent(token)}&src=nps"><span class="gi"><svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18"><path d="M8 5v14l11-7z"/></svg></span><span class="gt"><b>A gravação da sua reunião já está disponível</b><small>Assista e baixe. Fica no ar por 30 dias.</small></span><span class="gs">→</span></a>`:'';
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rpc(fn,body){const r=await fetch(SUPA+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
 function festa(nome,nota){document.body.classList.remove('abrindo');
   app.innerHTML=`<div class="festa"><div class="nota"><div><b>${esc(nota)}</b><small>de 10</small></div></div><h1>Que alegria${nome?', '+esc(nome):''}!</h1><p>Ficamos muito felizes que o Diagnóstico fez diferença para você. A sua avaliação já chegou para a Lu e para o time.</p></div>
   <div class="dep" id="dep"><span class="kick">Conta para outros autores</span><h2>A sua frase pode ser o empurrão que outro autor precisa.</h2><p>Escreve em uma ou duas linhas o que mudou para você depois do Diagnóstico.</p><textarea id="dep_txt" maxlength="1500" placeholder="Ex.: Saí da reunião sabendo exatamente o que fazer com o meu livro nos próximos meses."></textarea><button class="btn" id="dep_ok" type="button">Pode usar, com o meu nome</button><small id="dep_msg">Só usamos com o seu nome e esta autorização. Se preferir não, é só fechar a página.</small></div>
-  <p class="pl">O seu Plano de Ação por escrito chega em até 7 dias depois da reunião.</p>`;
+  ${gravCard()}<p class="pl">O seu Plano de Ação por escrito chega em até 7 dias depois da reunião.</p>`;
   document.getElementById('dep_ok').onclick=async()=>{const t=document.getElementById('dep_txt').value.trim(), m=document.getElementById('dep_msg'), b=document.getElementById('dep_ok');
     if(t.length<3){m.textContent='Escreve pelo menos uma frase curta.';document.getElementById('dep_txt').focus();return;}
     b.disabled=true;b.textContent='Enviando…';
@@ -128,7 +136,7 @@ function festa(nome,nota){document.body.classList.remove('abrindo');
   const cores=['#c8102e','#fe7743','#FFCC00','#25a244','#0a0a0a'];const P=Array.from({length:120},()=>({x:innerWidth/2+(Math.random()-.5)*80,y:innerHeight*.18,vx:(Math.random()-.5)*9,vy:-Math.random()*9-3,r:Math.random()*6+4,c:cores[Math.random()*5|0],a:Math.random()*6}));
   let n=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.25;p.vx*=.99;p.a+=.15;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();});if(++n<160)requestAnimationFrame(f);else c.remove();})();
 }
-function fim(nome){document.body.classList.remove('abrindo');app.innerHTML=`<div class="fim"><div class="selo" aria-hidden="true">✓</div><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 7 dias depois da reunião.</p></div>`;}
+function fim(nome){document.body.classList.remove('abrindo');app.innerHTML=`<div class="fim"><div class="selo" aria-hidden="true">✓</div><h1>Obrigada${nome?', '+esc(nome):''}.</h1><p>A sua resposta chegou para o time. É assim que a gente melhora o que entrega.</p><p>O seu Plano de Ação por escrito chega em até 7 dias depois da reunião.</p></div>${gravCard()}`;}
 function form(nome){
   document.body.classList.add('abrindo');
   app.innerHTML=`<div class="hero"><span class="t1">Diagnóstico</span><span class="t1">do autor <em>+</em></span><span class="t2">Plano de ação</span><span class="tag">AO VIVO</span></div><h1>Como foi o seu Diagnóstico?</h1>
@@ -151,7 +159,7 @@ function form(nome){
 }
 (async()=>{
   if(!token){app.innerHTML='<h1>Link incompleto</h1><p>Abra pelo link que você recebeu depois da reunião.</p>';return;}
-  try{const j=await rpc('diag_nps_abrir',{p_token:token}); if(!j||!j.ok){app.innerHTML='<h1>Link inválido</h1><p>Abra pelo link que você recebeu depois da reunião.</p>';return;} if(j.respondido)fim(j.nome); else form(j.nome);}
+  try{const j=await rpc('diag_nps_abrir',{p_token:token}); if(!j||!j.ok){app.innerHTML='<h1>Link inválido</h1><p>Abra pelo link que você recebeu depois da reunião.</p>';return;} GRAV=!!j.gravacao; if(j.respondido)fim(j.nome); else form(j.nome);}
   catch(e){form('');}
 })();
 })();
