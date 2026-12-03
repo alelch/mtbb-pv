@@ -733,7 +733,7 @@ var AULA_DE = {
 };
 function chipAula(id){
   var a = AULA_DE[id]; if(!a) return '';
-  return '<a class="chip aula" href="https://hotmart.com/pt-br/club/the-book-business/products/8341226/content/'+AULA_PAG[a[0]]+'" target="_blank" rel="noopener" title="Abre a aula na área de membros">'+(parseInt(a[1],10) ? 'Explicado na aula '+a[0]+', aos '+parseInt(a[1],10)+' min' : 'Explicado no começo da aula '+a[0])+'</a>';
+  return '<a class="chip aula" href="https://hotmart.com/pt-br/club/the-book-business/products/8341226/content/'+AULA_PAG[a[0]]+'" target="_blank" rel="noopener" title="Abre a aula na área de membros">'+'Explicado na aula '+a[0]+'</a>';   // 03/12 cliente: "nao coloque os minutos na aula, fale apenas aula x"
 }
 // copia: a mesma tarefa aparece de novo no "Comece agora". O progresso continua salvo pelo id original (data-id).
 function tarefa(id, it, copia){
