@@ -233,7 +233,7 @@ textarea{min-height:110px;resize:vertical}
   <div class="topo mini" aria-label="Diagnóstico do Autor + Plano de Ação AO VIVO"><span class="r">Diagnóstico do Autor</span><span class="p">+</span><span class="c">Plano de Ação</span><span class="tag">AO VIVO</span></div>
   <div class="barra" aria-hidden="true"><i id="barra"></i></div>
   <div id="app"><p class="lead">Carregando…</p></div>
-  <p class="versao">versão 02/12 · 23h10</p>
+  <p class="versao">versão 03/12 · gravação 30 dias</p>
 </main>
 <script>
 (function(){
@@ -441,7 +441,7 @@ function intro(){
    <div><span>3</span><div><b>Reserve uns 15 minutos.</b><p>Não responda no sinal do trânsito. Senta, pensa, escreve. Essa é a única parte do processo que depende só de você.</p></div></div>
   </div>
   <h3>O que acontece depois que você enviar suas respostas</h3>
-  <ul class="linha"><li>Você escolhe o melhor dia e horário na agenda do time</li><li>O time lê cada palavra antes do encontro</li><li>A reunião dura 1h e é gravada: você recebe o link pra rever quantas vezes quiser</li><li>Após a reunião, em até 7 dias, você recebe o seu Plano de Ação por escrito, formalizando e detalhando tudo que foi conversado e definido com você</li></ul>
+  <ul class="linha"><li>Você escolhe o melhor dia e horário na agenda do time</li><li>O time lê cada palavra antes do encontro</li><li>A reunião dura 1h e é gravada: a gravação fica disponível por 30 dias para você assistir e baixar</li><li>Após a reunião, em até 7 dias, você recebe o seu Plano de Ação por escrito, formalizando e detalhando tudo que foi conversado e definido com você</li></ul>
   <div class="fecho"><p>Escrever o livro foi o primeiro passo. Descobrir o que fazer com ele é o que separa quem publica de quem constrói carreira.</p>
   <p>Vamos começar!<br>Um abraço,</p><p class="ass">Dany Sakugawa</p></div>
   <div class="cta"><button class="btn" id="comecar" type="button">${Object.keys(R).length?'Continuar de onde parei':'Começar'}</button><span class="salvo">As respostas ficam salvas a cada pergunta.</span></div></div>`;
@@ -456,7 +456,7 @@ function fim(){
   <div class="cartao"><b>Agora, escolha o dia e o horário da sua reunião.</b><p>Os horários livres aparecem na próxima tela. O convite com o link da reunião chega no e-mail da sua compra.</p>
    <a class="btn" id="irAgenda" href="${AGENDA}${token?'?t='+encodeURIComponent(token):''}">Escolher dia e horário</a>
    </div><a class="dezza" href="${DEZZA}" target="_blank" rel="noopener"><span class="dz-av">D</span><span class="dz-tx"><small>Nenhum horário serve?</small><b>Fale com a Dezza, do nosso time</b><em>Responde pelo WhatsApp</em></span><span class="dz-seta">→</span></a>
-  <ul class="linha" style="margin-top:22px"><li>A reunião dura 1h, é com o time da Dany e é gravada</li><li>Em até 7 dias depois dela, você recebe o seu Plano de Ação por escrito</li></ul></div>`;
+  <ul class="linha" style="margin-top:22px"><li>A reunião dura 1h, é com o time da Dany e é gravada. A gravação fica 30 dias no ar, baixe para guardar</li><li>Em até 7 dias depois dela, você recebe o seu Plano de Ação por escrito</li></ul></div>`;
   // sem link pessoal: a agenda reconhece a pessoa pelo e-mail que ela acabou de preencher (passa pelo navegador, não pela URL)
   try{ if(R.email) sessionStorage.setItem('diag_agenda_email', String(R.email).trim().toLowerCase()); }catch(e){}
 }
