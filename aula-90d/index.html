@@ -121,6 +121,10 @@ h1.titulo{font-size:20px;line-height:1.35;font-weight:600;margin:14px 0 10px}
 .msg.eu .nm{color:#fff}
 .msg.venda{margin:4px 12px;padding:9px 12px;border-radius:8px;background:#1d2b12;border:1px solid rgba(160,236,80,.35);color:#e6f5d4;font-weight:500}
 .msg.dig .tx{color:var(--sub);font-style:italic}
+.fixada{margin:0;padding:10px 16px;border-bottom:1px solid var(--linha);background:#1d2b12;color:#e6f5d4;font-size:13px;line-height:1.45;display:flex;gap:8px;align-items:flex-start}
+.fixada b{color:var(--verde);font-weight:600;white-space:nowrap}
+.fixada[hidden]{display:none}
+.msg .so{color:var(--sub);font-size:11.5px;margin-left:6px}
 .chat form{display:flex;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid var(--linha)}
 .chat form .eu{width:26px;height:26px;font-size:12px;flex:none}
 .chat input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--txt);background:var(--sup2);border:1px solid transparent;border-radius:99px;padding:9px 16px}
@@ -208,6 +212,7 @@ h1.titulo{font-size:20px;line-height:1.35;font-weight:600;margin:14px 0 10px}
   </div>
   <aside class="chat">
     <header>Chat da aula<small id="chatSub"></small></header>
+    <p class="fixada" id="fixada" hidden><b>📌 Equipe</b><span id="fixadaTx"></span></p>
     <div class="msgs" id="msgs"><div class="vazio" id="chatVazio">O chat abre junto com a aula.<br>Enquanto isso, deixe esta página aberta.</div></div>
     <form id="fChat" autocomplete="off">
       <div class="eu" id="euChat"></div>
@@ -401,6 +406,21 @@ $('fChat').addEventListener('submit',function(ev){
   });
 });
 
+/* ---------- mensagens da equipe (04/12): respostas privadas, recados para todos e aviso fixado, vindos do Miolo ---------- */
+var eqVistas={}, eqNos={}, pollEquipe=null;
+function lerEquipe(){
+  if(!eu||fase!=='aula') return;
+  enviar('novas').then(function(r){
+    if(!r||!r.equipe) return; var vivas={}, fix=null;
+    r.equipe.forEach(function(m){ vivas[m.id]=1; if(m.fixada) fix=m;
+      if(eqVistas[m.id]||m.fixada) return; eqVistas[m.id]=1;
+      var d=linhaChat('Equipe The Book Business',m.texto,'eq');
+      if(!m.todos){var so=document.createElement('span');so.className='so';so.textContent='(só para você)';d.querySelector('.nm').after(so);}
+      eqNos[m.id]=d; });
+    for(var id in eqNos){ if(!vivas[id]){eqNos[id].remove();delete eqNos[id];} }
+    $('fixada').hidden=!fix; if(fix)$('fixadaTx').textContent=fix.texto;
+  });
+}
 /* ---------- só o que é real: quem está na sala e vendas de hoje ---------- */
 var vendasVistas={}, primeiraLeitura=true;
 function lerAgora(){
@@ -430,6 +450,7 @@ function iniciarAula(){
   clearInterval(loop);loop=setInterval(sincronizar,1000);
   clearInterval(ping);ping=setInterval(function(){enviar('ping').then(function(r){if(r&&r.agora)pintarAgora(r.agora);});},60e3);
   clearInterval(pollAgora);lerAgora();
+  clearInterval(pollEquipe);setTimeout(lerEquipe,2000);pollEquipe=setInterval(lerEquipe,15e3);
   addEventListener('pagehide',sair);
 }
 function criarPlayer(){
@@ -455,7 +476,7 @@ function sincronizar(forcar){
 }
 function mostrarBotao(dia){viuBotao=true;ls.set('sala90d_botao_'+dia,'1');umaVez('botao');montarOferta(dia);}
 function sair(){var st=estado();if(st.fase==='aula'&&!viuBotao&&!enviados['nao_viu|'+st.dia]){enviados['nao_viu|'+st.dia]=1;enviar('nao_viu',null,true);}}
-function pararAula(){clearInterval(loop);clearInterval(ping);clearInterval(pollAgora);removeEventListener('pagehide',sair);$('pPublico').hidden=true;if(player){try{player.pause();}catch(e){}if($('yt'))$('yt').innerHTML='';player=null;pronto=false;}}
+function pararAula(){clearInterval(loop);clearInterval(ping);clearInterval(pollAgora);clearInterval(pollEquipe);$('fixada').hidden=true;removeEventListener('pagehide',sair);$('pPublico').hidden=true;if(player){try{player.pause();}catch(e){}if($('yt'))$('yt').innerHTML='';player=null;pronto=false;}}
 
 /* som: o navegador só deixa o vídeo começar sem som; o toque libera */
 $('escudo').addEventListener('click',function(){
